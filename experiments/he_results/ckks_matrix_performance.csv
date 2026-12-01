@@ -1,0 +1,7 @@
+Metric,Time_or_Error
+Plaintext_Computation,0.00019070799953624373
+Key_Generation,0.11619600100038951
+Encryption,0.35052316600013
+Encrypted_Computation,0.31565225099984673
+Decryption,0.1939547500005574
+Average_Numerical_Error,1.5782930518071225e-11
