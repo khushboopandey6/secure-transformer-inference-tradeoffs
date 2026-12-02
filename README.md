@@ -1,224 +1,322 @@
 
 # Evaluating the Accuracy–Security–Performance Trade-offs in Non-Interactive Secure Transformer Inference
 
+> **Project video (approximately 10 minutes):** [Add Google Drive video link here after recording]
+>
+> Make sure the sharing setting allows the instructor to view the video.
+
 ## Project Information
 
 - **Course:** Cryptography
-- **Project Type:** Research and Implementation
-- **Team Members:**
-  - Khushboo Pandey
-  - Dhruv
+- **Project type:** Research and implementation
+- **Team members:** Khushboo Pandey and Dhruv
+- **Implementation approach:** Local-first prototype using Docker and OpenFHE
+- **Primary research paper:** *NEXUS: Secure Transformer Inference Made Non-interactive*
 
 ## About the Project
 
-In this project, we are studying how Transformer models can be used while keeping input data private. We are focusing on a research paper called **"NEXUS: Secure Transformer Inference Made Non-interactive."**
+In this project, we are studying how Transformer inference can be performed while protecting a user's input data. When a person sends private text to a remote machine-learning service, the service normally needs access to the input in plaintext. This can create privacy concerns.
 
-Normally, when someone uses a machine learning model through a remote service, they need to send their input to the server. This can create privacy concerns because the server may be able to see the user's data.
+Homomorphic Encryption (HE) is one approach to this problem. It allows certain computations to be performed on encrypted numerical data without first decrypting it. We focus on the CKKS approximate homomorphic encryption scheme and use OpenFHE for our experiments.
 
-One possible solution is Homomorphic Encryption (HE). It allows certain computations to be performed on encrypted data without first decrypting it.
+Our research is based mainly on the NEXUS paper. We are studying its approach to non-interactive secure Transformer inference and implementing a smaller set of related operations that we can test within the scope of a course project.
 
-Our goal is to understand the techniques used in the NEXUS paper and build a small prototype to explore the trade-offs between accuracy, security, and performance.
+**We are not planning to reproduce the complete NEXUS system. Our focus is to implement and evaluate a manageable part of the problem.**
 
-We are not trying to reproduce the complete NEXUS system. Instead, we will focus on selected operations that we can implement and evaluate within the time and resources available for this course.
+Our initial AI baseline is planned around DistilBERT fine-tuned for sentiment classification on the SST-2 dataset. The encrypted arithmetic experiments completed so far are foundational CKKS demonstrations; they are not a complete encrypted DistilBERT implementation.
 
-## Project Objectives
+## Project Goals
 
-Through this project, we want to:
+- Understand the NEXUS approach to non-interactive secure inference.
+- Study the CKKS scheme, its correctness properties, and its security assumptions.
+- Connect the project to provable-security concepts covered in the course.
+- Build a plaintext Transformer baseline using DistilBERT and SST-2.
+- Demonstrate selected encrypted numerical operations using OpenFHE.
+- Develop a small client/server workflow if the selected operations can be integrated reliably.
+- Evaluate numerical error and the performance cost of encryption.
+- Explain what the prototype protects, what it does not protect, and what information may still leak.
 
-- Understand how Homomorphic Encryption works.
-- Learn about the CKKS encryption scheme and its use in machine learning.
-- Study the security model and design of the NEXUS paper.
-- Compare normal Transformer inference with selected encrypted computations.
-- Measure the effect of encryption on accuracy and performance.
-- Understand the limitations of using Homomorphic Encryption for Transformer inference.
+## Research Context and Papers
 
-## Our Approach
+Our project focuses on the following research:
 
-We plan to work on the project in the following stages.
+1. **NEXUS: Secure Transformer Inference Made Non-interactive.** This is the main system paper that motivates our project. We study its problem setting, protocol ideas, security model, and the challenges of secure Transformer inference.
+   - Paper: https://www.ndss-symposium.org/ndss-paper/secure-transformer-inference-made-non-interactive/
+   - Project repository: https://github.com/zju-abclab/NEXUS
 
-### 1. Understand the Research Paper
+2. **Homomorphic Encryption for Arithmetic of Approximate Numbers** by Cheon, Kim, Kim, and Song (CKKS). This is the foundational paper for the approximate arithmetic scheme used in our OpenFHE experiments.
+   - Paper DOI: https://doi.org/10.1007/978-3-319-70694-8_15
 
-We will first study the NEXUS paper to understand:
+We use these papers for different purposes: NEXUS provides the secure-inference context, while the CKKS paper provides the cryptographic foundation for approximate arithmetic on encrypted values. Our prototype is smaller than the systems described in the research papers, and we will clearly identify which parts we have implemented.
 
-- The problem it is trying to solve.
-- How non-interactive secure inference works.
-- The role of Homomorphic Encryption.
-- The security assumptions and limitations.
-- The performance improvements discussed in the paper.
+## Project Approach
 
-### 2. Set Up the Environment
+### 1. Research and security understanding
 
-We will set up the required tools and libraries on our local machines.
+We study:
+- The privacy problem addressed by NEXUS.
+- The meaning of non-interactive secure inference in the paper's setting.
+- The role of homomorphic encryption.
+- The CKKS scheme and approximate arithmetic.
+- The threat model, security assumptions, and possible leakage.
+- The difference between confidentiality and integrity of computation.
 
-Our initial tools include:
+### 2. Plaintext AI baseline
 
-- Python
-- OpenFHE
-- PyTorch
-- Hugging Face Transformers
-- Jupyter Notebook
-- Git and GitHub
+The planned baseline is DistilBERT fine-tuned on SST-2 for positive/negative sentiment classification. The baseline will provide ordinary model predictions and measurements such as accuracy and inference time.
 
-We will start with local CPU-based experiments and consider cloud resources only if needed.
+**Status:** Not marked complete until the model has been run and its results have been saved in the repository.
 
-### 3. Build a Plaintext Baseline
+### 3. CKKS experiments
 
-Before implementing encrypted computations, we will run a Transformer model without encryption.
+We use OpenFHE to explore:
+- Encryption and decryption.
+- Encrypted addition and multiplication.
+- Encrypted vector operations.
+- Small encrypted matrix computations.
+- Numerical approximation error.
+- Encryption, computation, and decryption time.
 
-We are considering DistilBERT fine-tuned on the SST-2 sentiment classification dataset.
+### 4. Secure-inference prototype
 
-This will give us a baseline for:
-- Model accuracy
-- Inference time
-- Memory usage
+The intended workflow is:
 
-### 4. Explore Homomorphic Encryption
+1. The client prepares numerical input.
+2. The client generates the required keys and encrypts supported values.
+3. The client sends ciphertext and the required evaluation keys to the server.
+4. The server performs only the selected supported computations on ciphertext.
+5. The server returns ciphertext.
+6. The client decrypts the result using its secret key.
 
-We will study and experiment with the CKKS encryption scheme using OpenFHE.
+The secret key is intended to remain on the client. The exact boundary between plaintext and encrypted operations will be documented. This workflow is a design goal until the complete client/server implementation has been tested.
 
-We will explore how selected computations can be performed on encrypted values and understand the effect of encryption parameters on the results.
+### 5. Evaluation
 
-### 5. Implement a Small Prototype
+We plan to evaluate the work using:
+- Plaintext and decrypted numerical results.
+- Numerical approximation error.
+- Prediction agreement and model accuracy, if an AI-connected encrypted path is implemented.
+- Encryption, homomorphic computation, and decryption time.
+- Key-generation time where relevant.
+- Ciphertext size, memory use, and communication overhead where measurable.
+- CKKS parameter choices and their effect on precision and performance.
+- Security assumptions, threat-model limitations, and metadata leakage.
 
-We will try to implement selected encrypted operations related to Transformer inference.
+## Connection to Provable Security
 
-The exact implementation scope will depend on what we can successfully support with the available libraries and resources.
+The project connects to provable security through the security definitions and assumptions underlying public-key homomorphic encryption.
 
-We will clearly document which operations are encrypted and which operations, if any, are performed in plaintext.
+- **IND-CPA security:** We study the indistinguishability experiment for chosen-plaintext attacks and what it means for an adversary without the secret key to be unable to distinguish encryptions of selected messages, under the scheme's assumptions.
+- **RLWE assumption:** We study the Ring Learning With Errors problem as a mathematical hardness assumption used in the security analysis of lattice-based encryption schemes such as CKKS.
+- **Correctness:** We examine whether decrypting a homomorphically evaluated ciphertext gives a value close to the intended plaintext computation. CKKS is approximate, so correctness includes numerical error.
+- **Homomorphic evaluation:** We demonstrate that supported arithmetic operations can be evaluated on ciphertexts without decrypting them.
+- **Security limitations:** Homomorphic encryption does not by itself prove that a server performed the requested computation correctly. It also does not automatically hide all metadata, such as message sizes or timing.
 
-### 6. Run Experiments
+We do not claim to have developed a new security proof or independently proved CKKS secure. Our goal is to explain the relevant definitions, assumptions, and proof intuition from the literature and relate them to our implementation.
 
-We will compare the plaintext baseline with our encrypted prototype.
+## Current Implementation and Results
 
-The measurements we plan to collect include:
+### Environment
 
-- Accuracy and numerical error
-- Inference or computation time
-- Encryption and decryption time
-- Memory usage
-- Ciphertext size
-- Impact of different CKKS parameters
+- Docker on an Apple Silicon MacBook.
+- Ubuntu 24.04 container.
+- x86-64 emulation for the OpenFHE Python package used in our experiments.
+- Python virtual environment.
+- OpenFHE successfully installed and imported.
 
-### 7. Analyze the Results
+Docker is being used as a local development environment. The project has **not** been deployed to AWS EC2. A remote cloud deployment may be considered as future work.
 
-Finally, we will study the results and discuss the trade-offs between accuracy, security, and performance.
+### Completed CKKS experiments
 
-We will also document implementation challenges and limitations.
+- CKKS encrypted addition.
+- CKKS encrypted multiplication.
+- Encrypted vector addition.
+- Encrypted element-wise vector multiplication.
+- Small encrypted 2×2 matrix multiplication.
+- Initial scalar and matrix performance experiments.
+- CSV output and experiment notes.
 
-## Tools and Technologies
+### Initial 2×2 matrix performance result
 
-| Tool | Purpose |
-|---|---|
-| Python | Main programming language |
-| OpenFHE | Homomorphic Encryption experiments |
-| PyTorch | Machine learning framework |
-| Hugging Face Transformers | Pretrained Transformer models |
-| DistilBERT | Candidate model for sentiment classification |
-| SST-2 | Sentiment classification dataset |
-| Jupyter Notebook | Experiments and analysis |
-| GitHub | Version control and collaboration |
+| Measurement | Result |
+|---|---:|
+| Plaintext computation | 0.19071 ms |
+| Key generation (including evaluation-key generation) | 116.196 ms |
+| Encryption | 350.523 ms |
+| Encrypted computation | 315.652 ms |
+| Decryption | 193.955 ms |
+| Average numerical error | 1.578293051807 × 10⁻¹¹ |
+
+The plaintext result was:
+
+```text
+[[19.0, 22.0],
+ [43.0, 50.0]]
+```
+
+The decrypted encrypted result was approximately the same:
+
+```text
+[[19.0, 22.0],
+ [43.0, 50.0]]
+```
+
+These are preliminary measurements from a very small 2×2 experiment and a single recorded run. They should not be treated as representative Transformer performance results. The experiment ran in an x86-64 emulated Docker container on an Apple Silicon MacBook.
+
+## Current Project Status
+
+### Completed
+
+- [x] Selected NEXUS as the primary system paper.
+- [x] Finalized the project title and scope.
+- [x] Created the GitHub repository.
+- [x] Divided the project into modules and assigned responsibilities.
+- [x] Set up Docker and an Ubuntu development container.
+- [x] Created a Python virtual environment.
+- [x] Installed and successfully imported OpenFHE in the x86-64 emulated container.
+- [x] Tested CKKS encrypted addition and multiplication.
+- [x] Tested encrypted vector addition and element-wise multiplication.
+- [x] Implemented a small encrypted 2×2 matrix multiplication.
+- [x] Ran initial scalar and matrix performance experiments.
+- [x] Saved initial CKKS results in CSV files.
+- [x] Documented the initial CKKS experiments.
+
+### In progress / to be completed
+
+- [ ] Complete the detailed NEXUS paper review.
+- [ ] Complete the CKKS literature notes.
+- [ ] Write the provable-security analysis, including IND-CPA, RLWE, correctness, and proof intuition.
+- [ ] Finalize the threat model and leakage discussion.
+- [ ] Complete and save the DistilBERT/SST-2 plaintext baseline.
+- [ ] Finalize and test the client/server protocol.
+- [ ] Implement client-side encryption and client-side decryption in the integrated prototype.
+- [ ] Implement and test server-side computation on ciphertext.
+- [ ] Connect a selected HE-compatible operation to the AI component, if feasible.
+- [ ] Run repeatable experiments and document the measurement setup.
+- [ ] Complete the accuracy/security/performance discussion.
+- [ ] Write the final report.
+- [ ] Record the approximately 10-minute project video answering all five instructor questions.
+- [ ] Upload the video to Google Drive and add its viewable link at the top of this README.
 
 ## Team Responsibilities
 
 ### Khushboo Pandey
 
-- Set up the project repository and development environment.
-- Explore the NEXUS implementation and its dependencies.
-- Work on the OpenFHE and CKKS experiments.
-- Implement selected encrypted computations.
-- Measure encryption-related performance metrics.
+- Repository and local development environment.
+- Docker and OpenFHE setup.
+- CKKS implementation and encrypted arithmetic experiments.
+- CKKS performance measurements and experiment documentation.
+- Client-side encryption/decryption and selected server-side workflow integration, jointly with Dhruv.
+- Implementation and evaluation sections of the report and presentation.
 
 ### Dhruv
 
-- Study the NEXUS paper and its security model.
-- Work on the plaintext Transformer baseline.
-- Explore the dataset and evaluation metrics.
-- Help analyze accuracy and numerical differences.
-- Document the security assumptions and limitations.
+- NEXUS paper analysis and research notes.
+- Threat model and security assumptions.
+- Provable-security concepts and literature analysis, including review of definitions and proof intuition.
+- DistilBERT/SST-2 plaintext baseline.
+- Baseline accuracy and inference-time measurements.
+- AI evaluation and related report sections.
 
-### Shared Responsibilities
+### Shared work
 
-- Finalize the implementation scope.
-- Review each other's work.
-- Run and validate experiments.
-- Compare the results.
-- Prepare the final report and presentation.
+- Agree on the precise prototype scope.
+- Review the security model and implementation boundaries together.
+- Integrate and test the selected secure-inference workflow.
+- Compare results and discuss limitations.
+- Prepare the final report and recorded presentation.
 
 ## Repository Structure
 
 ```text
 secure-transformer-inference-tradeoffs/
-│
 ├── README.md
 ├── PROJECT_PLAN.md
-│
 ├── docs/
 │   ├── paper-notes.md
 │   ├── threat-model.md
-│   └── protocol-design.md
-│
+│   ├── security-analysis.md
+│   ├── protocol-design.md
+│   ├── ckks-experiment-notes.md
+│   ├── ckks-vector-experiment.md
+│   ├── ckks-matrix-experiment.md
+│   ├── ckks-matrix-performance.md
+│   └── challenges-and-solutions.md
 ├── configs/
 │   └── ckks/
-│
 ├── data/
 │   └── README.md
-│
 ├── src/
 │   ├── plaintext/
 │   ├── he/
+│   ├── server/
 │   └── evaluation/
-│
 ├── experiments/
-│
+│   └── he_results/
 ├── results/
 │   ├── raw/
 │   └── figures/
-│
 ├── tests/
-│
 └── report/
     └── final-report.md
 ```
 
-## Current Progress
+The structure above is the intended organization. A folder or file should only be treated as implemented once it has actually been added to the repository.
 
-- [x] Selected the research paper.
-- [x] Finalized the project topic.
-- [x] Created the GitHub repository.
-- [ ] Complete the detailed paper review.
-- [ ] Finalize the threat model.
-- [ ] Set up the development environment.
-- [ ] Run the plaintext Transformer baseline.
-- [ ] Explore CKKS using OpenFHE.
-- [ ] Implement the selected encrypted operations.
-- [ ] Run experiments and collect results.
-- [ ] Analyze the accuracy, security, and performance trade-offs.
-- [ ] Complete the final report and presentation.
+## Tools and Technologies
+
+| Tool / technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| OpenFHE | Homomorphic encryption implementation |
+| CKKS | Approximate homomorphic encryption scheme |
+| Docker | Consistent local development environment |
+| Ubuntu | Operating system inside the container |
+| PyTorch | Machine-learning framework |
+| Hugging Face Transformers | Transformer model and tokenizer |
+| DistilBERT | Planned plaintext sentiment-classification baseline |
+| SST-2 | Sentiment classification dataset |
+| Jupyter Notebook | Experiments and analysis |
+| Git and GitHub | Version control and collaboration |
+| AWS EC2 | Optional future remote deployment; not part of the current local prototype |
+
+## Challenges and Lessons Learned
+
+One challenge was the difference between the Apple Silicon Mac's ARM64 architecture and the architecture supported by the OpenFHE Python package available in our environment. The initial import failed because the native package binary was incompatible with the ARM64 container.
+
+We investigated the architecture mismatch and switched to an x86-64 Ubuntu Docker container using platform emulation. OpenFHE then installed and imported successfully. We also corrected an early matrix-multiplication experiment so that the encrypted calculation matched the expected 2×2 matrix result.
+
+This experience helped us understand that cryptographic implementation work depends not only on the algorithm but also on native libraries, operating-system architecture, and reproducible environments.
+
+## Scope and Limitations
+
+- This is a research prototype, not a production-ready secure inference service.
+- We do not claim to run the complete DistilBERT model on encrypted data.
+- The completed matrix experiment demonstrates small CKKS arithmetic, not a full Transformer layer.
+- CKKS provides approximate arithmetic; numerical error must be measured.
+- The server should not receive the client's secret key.
+- Homomorphic encryption alone does not guarantee server honesty, computation integrity, or verifiable results.
+- Ciphertext sizes, timing, request patterns, and other metadata may still leak information.
+- The first version focuses on protecting supported user-input computations and their encrypted outputs. Model-parameter privacy is outside the initial scope.
+- Local Docker experiments are not the same as a cloud deployment.
+
+## Final Deliverables
+
+1. Research notes and literature review.
+2. Threat model and provable-security analysis.
+3. Plaintext AI baseline and documented results, if completed.
+4. OpenFHE/CKKS implementation and experiment results.
+5. A clearly scoped secure-inference prototype, with implemented and unimplemented operations identified.
+6. Accuracy, numerical-error, security, and performance analysis.
+7. Final written report.
+8. Approximately 10-minute recorded video answering all five instructor questions.
 
 ## References
 
-1. **NEXUS: Secure Transformer Inference Made Non-interactive**  
-   https://www.ndss-symposium.org/ndss-paper/secure-transformer-inference-made-non-interactive/
-
-2. **NEXUS GitHub Repository**  
-   https://github.com/zju-abclab/NEXUS
-
-3. **OpenFHE GitHub Repository**  
-   https://github.com/openfheorg/openfhe-development
-
-4. **OpenFHE Documentation**  
-   https://openfhe-development.readthedocs.io/
-
-5. **DistilBERT Fine-tuned on SST-2**  
-   https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english
-
-6. **GLUE Dataset**  
-   https://huggingface.co/datasets/nyu-mll/glue
-
----
-
-## Note
-
-This project is currently in the research and implementation stage. The final implementation and experiments may change depending on the results of our initial testing.
-
-We will update this README as the project progresses.
+1. *NEXUS: Secure Transformer Inference Made Non-interactive.* https://www.ndss-symposium.org/ndss-paper/secure-transformer-inference-made-non-interactive/
+2. NEXUS source repository. https://github.com/zju-abclab/NEXUS
+3. Jung Hee Cheon, Andrey Kim, Miran Kim, and Yongsoo Song. *Homomorphic Encryption for Arithmetic of Approximate Numbers.* https://doi.org/10.1007/978-3-319-70694-8_15
+4. OpenFHE development repository. https://github.com/openfheorg/openfhe-development
+5. OpenFHE documentation. https://openfhe-development.readthedocs.io/
+6. DistilBERT fine-tuned on SST-2 (planned baseline). https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english
+7. GLUE dataset. https://huggingface.co/datasets/nyu-mll/glue
