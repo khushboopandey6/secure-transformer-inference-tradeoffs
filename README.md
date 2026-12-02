@@ -2,8 +2,6 @@
 # Evaluating the Accuracy–Security–Performance Trade-offs in Non-Interactive Secure Transformer Inference
 
 > **Project video (approximately 10 minutes):** [Add Google Drive video link here after recording]
->
-> Make sure the sharing setting allows the instructor to view the video.
 
 ## Project Information
 
