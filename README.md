@@ -16,6 +16,10 @@ Our main goal is to understand the trade-offs between accuracy, security, and pe
 
 > We are not planning to reproduce the complete NEXUS system. Our focus is to implement and evaluate a manageable part of the problem.
 
+## Project Presentation
+
+**Final Project Video (10 minutes):** [Watch Presentation](PASTE_GOOGLE_DRIVE_LINK_HERE)
+
 ---
 
 ## 2. Research Questions
