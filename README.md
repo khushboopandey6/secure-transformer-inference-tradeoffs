@@ -1,339 +1,232 @@
-
 # Evaluating the Accuracy–Security–Performance Trade-offs in Non-Interactive Secure Transformer Inference
 
-<!-- Add your Google Drive presentation link here when the video is ready -->
+## 1. About the Project
 
-**Project Type:** Cryptography, Privacy-Preserving AI, and Machine Learning
+This project explores how we can use **Homomorphic Encryption (HE)** to protect user data while performing selected Transformer-related computations.
 
-**Implementation Scope:** Local-first prototype
+Normally, when we send text to an AI model hosted on a server, the server receives our input in plaintext. This can create privacy concerns, especially when the input contains personal or sensitive information.
 
-**Main Technology:** Python, OpenFHE, CKKS, Docker, PyTorch, and DistilBERT
+Homomorphic Encryption allows certain mathematical operations to be performed directly on encrypted data. This means the server can process encrypted numerical values without directly seeing the original input.
 
----
+In this project, we are using **CKKS Homomorphic Encryption with OpenFHE** to build a small experimental prototype.
 
-## 1. Project Overview
+We are also using **DistilBERT and the SST-2 sentiment classification dataset** for our planned plaintext AI/ML baseline.
 
-This project explores privacy-preserving Transformer inference using Homomorphic Encryption (HE), with a focus on the CKKS encryption scheme.
+Our main goal is to understand the trade-offs between accuracy, security, and performance when using encrypted computation for Transformer-related operations.
 
-The main idea is to allow a client to send encrypted numerical data to a server, let the server perform selected computations without decrypting the data, and return an encrypted result to the client.
-
-The client keeps the secret key and decrypts the result locally.
-
-Our project is inspired by the research paper **NEXUS: Secure Transformer Inference Made Non-interactive**.
-
-However, we are not trying to reproduce the complete NEXUS system. Our focus is to implement and evaluate a manageable part of the problem.
-
-We are building a smaller prototype using OpenFHE and CKKS and studying the accuracy, performance overhead, and privacy properties of selected encrypted computations.
-
-We also plan to connect the cryptography implementation with an AI/ML task using DistilBERT and the SST-2 sentiment classification dataset.
+> We are not planning to reproduce the complete NEXUS system. Our focus is to implement and evaluate a manageable part of the problem.
 
 ---
 
-## 2. Project Objectives
-
-The main objectives of this project are:
-
-- Understand non-interactive secure Transformer inference.
-- Study Homomorphic Encryption and the CKKS scheme.
-- Implement encrypted arithmetic using OpenFHE.
-- Explore encrypted vector and matrix operations.
-- Build a plaintext Transformer baseline using DistilBERT.
-- Use SST-2 for sentiment classification.
-- Implement selected Transformer-related computations using CKKS.
-- Design a client-server workflow where the server processes encrypted data.
-- Compare plaintext and encrypted computation results.
-- Evaluate accuracy, performance, and security/privacy limitations.
-
----
-
-## 3. Research Questions
+## 2. Research Questions
 
 Our project focuses on three main research questions.
 
 ### RQ1: Accuracy
 
-**How does CKKS-based encrypted computation affect the numerical accuracy and prediction quality of selected Transformer-related operations compared with their plaintext equivalents?**
+How does CKKS-based encrypted computation affect the numerical accuracy and prediction quality of selected Transformer-related operations compared with plaintext computation?
 
-We will investigate:
-
-- Differences between plaintext and decrypted CKKS results.
-- Numerical approximation error.
-- Effects of CKKS parameters on precision.
-- Prediction agreement and classification accuracy, where the encrypted prototype supports a complete prediction path.
-
-Measurements:
-
-- Plaintext output.
-- Decrypted CKKS output.
-- Absolute and relative numerical error.
-- Prediction agreement.
-- Classification accuracy, where applicable.
+We will compare plaintext results with decrypted encrypted results and measure numerical approximation error.
 
 ### RQ2: Performance
 
-**What computational and resource overhead does Homomorphic Encryption introduce when performing selected Transformer-related operations?**
+What computational and resource overhead does Homomorphic Encryption introduce when performing selected Transformer-related operations?
 
 We will measure:
 
 - Key generation time.
 - Encryption time.
-- Homomorphic computation time.
+- Encrypted computation time.
 - Decryption time.
-- Plaintext versus encrypted execution time.
-- Ciphertext size.
-- Memory usage, where practical.
-- Effects of different CKKS configurations and input sizes.
+- Ciphertext size and memory usage, where possible.
 
 ### RQ3: Security and Privacy
 
-**What privacy guarantees does our client-server CKKS workflow provide, and what information may still be exposed to an honest-but-curious server?**
+What privacy guarantees does our client-server CKKS workflow provide, and what information may still be exposed to an honest-but-curious server?
 
-We will investigate:
+We will study:
 
-- Protection of original user input.
-- Protection of encrypted output.
-- Client-side secret-key management.
-- Information visible to the server.
+- Client-side encryption.
+- Secret-key protection.
+- Server-side encrypted computation.
+- IND-CPA confidentiality.
 - CKKS security assumptions.
-- Metadata leakage.
+- Possible metadata leakage.
 - Limitations of Homomorphic Encryption.
 
-The client keeps the secret key. The server receives encrypted data and the required public/evaluation keys but should never receive the secret key.
+---
 
-**Important:** CKKS protects supported computations under its security assumptions. It does not automatically guarantee correct server computation or eliminate all metadata leakage.
+## 3. Related Research: NEXUS
+
+Our project is inspired by the research paper:
+
+**NEXUS: Secure Transformer Inference Made Non-interactive.**
+
+NEXUS explores privacy-preserving Transformer inference using Homomorphic Encryption.
+
+We are studying this paper to understand how encrypted computation can be used in Transformer models.
+
+However, our implementation has a smaller scope.
+
+### What We Are Doing Differently
+
+Our focus is on:
+
+1. Building a small CKKS prototype using OpenFHE.
+2. Experimenting with encrypted scalar, vector, and matrix operations.
+3. Measuring numerical approximation error.
+4. Measuring encryption, computation, and decryption overhead.
+5. Studying the security assumptions and threat model.
+6. Exploring selected Transformer-related operations.
+7. Comparing plaintext and encrypted computation.
+
+We are not implementing a new encryption scheme or claiming to reproduce the complete NEXUS system.
 
 ---
 
-## 4. How Our Project Differs from NEXUS
+## 4. Connection to Our Cryptography Course
 
-Our project is based on the ideas presented in NEXUS, but we are not reproducing the complete system.
+We also want to connect our implementation with the provable security concepts covered in our cryptography course.
 
-| Area | NEXUS | Our Project |
-|---|---|---|
-| Main goal | Non-interactive secure Transformer inference | Evaluate accuracy, performance, and privacy trade-offs |
-| Implementation | Complete research system with specialized optimizations | Smaller prototype using OpenFHE and CKKS |
-| Encrypted computation | Transformer inference with specialized handling | Basic arithmetic, vectors, matrices, and selected Transformer-related operations |
-| AI component | Research system's Transformer implementation | DistilBERT and SST-2 plaintext baseline |
-| Performance | System-level evaluation | Measure individual encryption, computation, and decryption costs |
-| Security | NEXUS protocol and security design | Analyze our prototype's threat model and privacy limitations |
-| Environment | Research system environment | Local-first Docker environment |
+The main concepts relevant to our project are:
 
-Our contribution is a controlled implementation and experimental evaluation of selected encrypted computations.
+- **Computational Security:** Understanding why an attacker should not be able to recover the original plaintext using realistic computational resources.
+- **Security Reductions and Hardness Assumptions:** Understanding how cryptographic security relates to underlying mathematical problems.
+- **IND-CPA Confidentiality:** Understanding the confidentiality objective of encryption against chosen-plaintext attacks.
+- **Homomorphic Encryption:** Understanding how computations can be performed on encrypted values.
+- **Correctness:** Checking whether decrypting an encrypted computation produces a result close to the expected plaintext result.
 
-We do not claim to introduce a new Homomorphic Encryption algorithm or reproduce the complete NEXUS system.
+CKKS relies on lattice-related cryptographic constructions and RLWE-related hardness assumptions. We will use relevant research literature to understand these assumptions.
+
+Our experiments demonstrate functionality, numerical accuracy, and performance. They do not independently prove the cryptographic security of CKKS.
 
 ---
 
-## 5. System Architecture
+## 5. Proposed Architecture
 
-Our proposed system follows a client-server architecture.
+We are following a local-first client-server architecture.
 
-Initially, both client and server will run locally on our MacBook using Docker.
-
-### Architecture
+The client encrypts the input, the server performs selected encrypted computations, and the client decrypts the returned result.
 
 ```text
-                 CLIENT
-              (MacBook)
-                   |
-                   v
-          User enters input text
-                   |
-                   v
-          Tokenization / Encoding
-                   |
-                   v
-           CKKS Key Generation
-                   |
-                   v
-          Encrypt Numerical Input
-                   |
-                   v
-         Encrypted Input + Keys
-                   |
-                   v
-        -------------------------
-        |       SERVER          |
-        |    Docker Container   |
-        |                       |
-        | Receive Ciphertext    |
-        |                       |
-        | Perform Selected      |
-        | Encrypted Computation |
-        |                       |
-        | No Secret Key         |
-        |                       |
-        -------------------------
-                   |
-                   v
-            Encrypted Output
-                   |
-                   v
-                 CLIENT
-                   |
-                   v
-            Decrypt Result
-                   |
-                   v
-          Compare with Plaintext
-              AI Baseline
+                  CLIENT
+        ---------------------------
+        1. User provides text
+        2. Tokenization / Encoding
+        3. Generate CKKS keys
+        4. Encrypt numerical input
+        5. Keep secret key locally
+        ---------------------------
+                    |
+                    |
+             Encrypted Input
+                    |
+                    v
+                  SERVER
+        ---------------------------
+        6. Receive ciphertext
+        7. Receive required public
+           and evaluation keys
+        8. Perform encrypted
+           computation
+        9. Return encrypted output
+        ---------------------------
+                    |
+                    |
+             Encrypted Output
+                    |
+                    v
+                  CLIENT
+        ---------------------------
+        10. Decrypt result
+        11. Compare with plaintext
+            result
+        ---------------------------
 ```
 
-### Client Responsibilities
+### Important Security Point
 
-- Accept user input.
-- Convert input into numerical representations.
-- Generate CKKS keys.
-- Keep the secret key locally.
-- Encrypt the input.
-- Send ciphertext and required evaluation material.
-- Receive encrypted output.
-- Decrypt the result.
+The secret key stays with the client.
 
-### Server Responsibilities
+The server receives ciphertext and the public/evaluation material required for computation. It should never receive the client's secret key.
 
-- Receive encrypted input.
-- Receive required public/evaluation keys.
-- Perform selected homomorphic computations.
-- Avoid decrypting the original input.
-- Return encrypted output.
-
-**Note:** This is our intended architecture. The complete client-server integration is still under development.
+The server returns encrypted output, and only the client decrypts that output.
 
 ---
 
 ## 6. AI/ML Component
 
-We plan to use DistilBERT for sentiment classification.
+We plan to use:
 
-### Model
+| Component | Technology |
+|---|---|
+| Transformer Model | DistilBERT |
+| Dataset | SST-2 |
+| Task | Sentiment Classification |
+| Plaintext Baseline | DistilBERT |
+| Encrypted Computation | CKKS |
+| HE Library | OpenFHE |
 
-- DistilBERT
-- PyTorch
-- Hugging Face Transformers
+A standard DistilBERT model cannot simply run unchanged on CKKS ciphertext.
 
-### Dataset: SST-2
+Transformer models contain operations such as:
 
-SST-2 (Stanford Sentiment Treebank) is a public dataset containing movie-review sentences labeled as positive or negative.
+- Matrix multiplication.
+- Attention.
+- Softmax.
+- GELU.
+- Layer Normalization.
 
-Dataset source:
+Some of these operations require special approximations and additional Homomorphic Encryption techniques.
 
-https://huggingface.co/datasets/nyu-mll/glue
-
-Configuration: `sst2`
-
-Dataset splits:
-
-| Split | Number of examples |
-|---|---:|
-| Training | 67,349 |
-| Validation | 872 |
-| Test | 1,821 |
-
-The standard test split does not provide publicly usable labels for ordinary accuracy evaluation. We plan to use the validation split for labeled accuracy measurements.
-
-### Example
-
-Input:
-
-```text
-I really enjoyed this movie.
-```
-
-Expected sentiment:
-
-```text
-Positive
-```
-
-Another example:
-
-```text
-This movie was terrible.
-```
-
-Expected sentiment:
-
-```text
-Negative
-```
-
-### Downloading the Dataset
-
-We use Hugging Face Datasets to download SST-2 directly.
-
-Install dependencies:
-
-```bash
-pip install datasets transformers torch
-```
-
-Create:
-
-```text
-src/plaintext/load_dataset.py
-```
-
-Example:
-
-```python
-from datasets import load_dataset
-
-# Download SST-2
-dataset = load_dataset("nyu-mll/glue", "sst2")
-
-# Print dataset information
-print(dataset)
-
-# Display a training example
-print(dataset["train"][0])
-
-# Display dataset sizes
-print("Training:", len(dataset["train"]))
-print("Validation:", len(dataset["validation"]))
-print("Test:", len(dataset["test"]))
-```
-
-Run:
-
-```bash
-python src/plaintext/load_dataset.py
-```
-
-The dataset is downloaded and cached by Hugging Face.
-
-We do not need to upload the entire dataset to GitHub.
-
-### Plaintext Baseline
-
-We will first implement normal DistilBERT inference without encryption.
-
-The baseline will provide:
-
-- Sentiment predictions.
-- Classification accuracy on the validation split.
-- Inference time.
-- Model resource usage, where practical.
-
-### Encrypted Prototype
-
-After establishing the plaintext baseline, we will investigate selected Transformer-related computations using CKKS.
-
-We will not assume that standard DistilBERT can run unchanged over encrypted data.
-
-Our initial goal is to implement a manageable encrypted operation, such as a small linear layer:
+Therefore, our initial focus is on selected Transformer-related operations, especially linear computation:
 
 ```text
 Y = XW + b
 ```
 
-We will compare plaintext and decrypted CKKS results.
+We will first establish the plaintext baseline and then investigate the encrypted version of the selected operation.
 
-A complete encrypted DistilBERT implementation is outside our initial scope.
+We will not claim that complete DistilBERT inference is running on encrypted data unless we successfully implement and evaluate it.
 
 ---
 
-## 7. Implementation and Repository Structure
+## 7. Tools and Technologies
+
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Containerization | Docker |
+| Operating System | Ubuntu 24.04 |
+| Encryption Library | OpenFHE |
+| HE Scheme | CKKS |
+| AI/ML Model | DistilBERT |
+| Dataset | SST-2 |
+| Numerical Operations | NumPy |
+| Version Control | Git and GitHub |
+| Experiment Results | CSV |
+| Documentation | Markdown |
+| Development Environment | Local MacBook Air |
+
+### Why Are We Using Docker?
+
+Our development machine is a MacBook Air with Apple Silicon (`arm64`).
+
+We initially faced an issue installing the OpenFHE Python package in the ARM64 environment.
+
+To resolve this, we used an x86-64 Docker container with platform emulation.
+
+Docker gives us a consistent Linux environment to install and run OpenFHE.
+
+We are currently following a **local-first approach**, so we are not using AWS EC2 for the initial prototype.
+
+Cloud deployment can be considered as future work.
+
+---
+
+## 8. Project Structure
+
+Our planned project structure is:
 
 ```text
 secure-transformer-inference-tradeoffs/
@@ -372,7 +265,9 @@ secure-transformer-inference-tradeoffs/
 │   │   └── ckks_matrix_performance.py
 │   │
 │   ├── client/
+│   │
 │   ├── server/
+│   │
 │   └── evaluation/
 │
 ├── experiments/
@@ -389,25 +284,38 @@ secure-transformer-inference-tradeoffs/
     └── final-report.md
 ```
 
-Some folders and files in this structure are planned and will be added as implementation progresses.
+Some directories and files are planned for upcoming implementation and may not exist yet.
 
 ---
 
-## 8. Work Completed So Far
+## 9. Work Completed So Far
 
-This section describes the actual work completed so far.
+We have completed the initial environment setup and several CKKS experiments.
 
-### 8.1 Project Setup
+### 9.1 Environment Setup
+
+Completed:
 
 - Created the GitHub repository.
-- Created the initial project structure.
-- Set up Docker.
-- Created an Ubuntu 24.04 container.
+- Installed Docker.
+- Set up Ubuntu 24.04 inside Docker.
+- Configured an x86-64 container using platform emulation.
+- Installed Python dependencies.
 - Created a Python virtual environment.
 - Installed OpenFHE.
-- Successfully imported OpenFHE.
+- Verified that OpenFHE imports successfully.
 
-### 8.2 CKKS Addition
+Environment details:
+
+```text
+Python: 3.12.3
+OpenFHE: 1.5.1.0.24.4
+Docker: 29.10.1
+Container OS: Ubuntu 24.04
+Architecture: x86-64 emulation
+```
+
+### 9.2 CKKS Addition
 
 File:
 
@@ -415,25 +323,17 @@ File:
 src/he/ckks_demo.py
 ```
 
-Implemented:
-
-- Created CKKS context.
-- Generated keys.
-- Encrypted numerical values.
-- Performed encrypted addition.
-- Decrypted the result.
-
-Test:
+Experiment:
 
 ```text
-5 + 3 = 8
+Encrypted 5 + Encrypted 3
+
+Decrypted result ≈ 8
 ```
 
-Result: Approximately 8.0.
+Status: Completed successfully.
 
-Status: Completed and tested.
-
-### 8.3 CKKS Multiplication
+### 9.3 CKKS Multiplication
 
 File:
 
@@ -441,19 +341,17 @@ File:
 src/he/ckks_multiplication.py
 ```
 
-Implemented encrypted multiplication.
-
-Test:
+Experiment:
 
 ```text
-5 × 3 = 15
+Encrypted 5 × Encrypted 3
+
+Decrypted result ≈ 15
 ```
 
-Result: Approximately 15.0.
+Status: Completed successfully.
 
-Status: Completed and tested.
-
-### 8.4 CKKS Performance Experiment
+### 9.4 CKKS Performance Experiment
 
 File:
 
@@ -461,33 +359,29 @@ File:
 src/he/ckks_performance.py
 ```
 
-Implemented:
+We performed 10 runs of encrypted scalar multiplication.
 
-- Repeated encrypted multiplication 10 times.
-- Measured encryption time.
-- Measured computation time.
-- Measured decryption time.
-- Calculated numerical approximation error.
-- Saved results to CSV.
+Average results:
 
-Results file:
+| Operation | Average Time |
+|---|---:|
+| Encryption | 64.5475 ms |
+| Encrypted Computation | 41.7921 ms |
+| Decryption | 47.0222 ms |
+
+Numerical error:
+
+```text
+Approximately 1.18 × 10^-11
+```
+
+Results are saved in:
 
 ```text
 experiments/he_results/ckks_results.csv
 ```
 
-Initial average measurements:
-
-| Measurement | Average |
-|---|---:|
-| Encryption | 64.5475 ms |
-| Encrypted computation | 41.7921 ms |
-| Decryption | 47.0222 ms |
-| Numerical error | Approximately 1.18 × 10⁻¹¹ |
-
-Note: These are preliminary measurements from an x86-64 emulated Docker environment on Apple Silicon. Key generation was not included in the per-run measurements.
-
-### 8.5 CKKS Vector Operations
+### 9.5 CKKS Vector Operations
 
 File:
 
@@ -495,7 +389,7 @@ File:
 src/he/ckks_vector.py
 ```
 
-Input vectors:
+Input:
 
 ```python
 A = [1, 2, 3, 4]
@@ -514,9 +408,9 @@ Encrypted element-wise multiplication:
 [5, 12, 21, 32]
 ```
 
-Status: Completed and tested.
+Status: Completed successfully.
 
-### 8.6 CKKS Matrix Multiplication
+### 9.6 CKKS Matrix Multiplication
 
 File:
 
@@ -524,32 +418,43 @@ File:
 src/he/ckks_matrix.py
 ```
 
-Implemented encrypted 2×2 matrix multiplication.
+Input matrices:
 
-Input:
+```python
+A = [
+    [1, 2],
+    [3, 4]
+]
 
-```text
-A = [[1, 2],
-     [3, 4]]
-
-B = [[5, 6],
-     [7, 8]]
+B = [
+    [5, 6],
+    [7, 8]
+]
 ```
 
-Expected result:
+Expected plaintext result:
 
 ```text
-[[19, 22],
- [43, 50]]
+[
+    [19, 22],
+    [43, 50]
+]
 ```
 
-The decrypted result matched the expected plaintext result within a very small numerical error.
+Decrypted encrypted result:
 
-This is a small, unoptimized implementation using individually encrypted matrix elements. It is not an optimized packed matrix multiplication implementation.
+```text
+[
+    [19, 22],
+    [43, 50]
+]
+```
 
-Status: Completed and tested.
+Status: Completed successfully.
 
-### 8.7 CKKS Matrix Performance
+Note: This is a simple scalar-per-element implementation, not an optimized packed CKKS matrix multiplication implementation.
+
+### 9.7 CKKS Matrix Performance Experiment
 
 File:
 
@@ -557,318 +462,221 @@ File:
 src/he/ckks_matrix_performance.py
 ```
 
-Results file:
+We compared a small plaintext matrix multiplication with its encrypted implementation.
+
+Measured results:
+
+| Operation | Time |
+|---|---:|
+| Plaintext Matrix Computation | 0.19071 ms |
+| Key Generation | 116.19600 ms |
+| Encryption | 350.52317 ms |
+| Encrypted Computation | 315.65225 ms |
+| Decryption | 193.95475 ms |
+
+Average numerical error:
+
+```text
+1.578293051807 × 10^-11
+```
+
+Results are saved in:
 
 ```text
 experiments/he_results/ckks_matrix_performance.csv
 ```
 
-Plaintext result:
-
-```text
-[[19.0, 22.0],
- [43.0, 50.0]]
-```
-
-Encrypted result:
-
-```text
-[[18.999999999994344, 21.999999999985413],
- [43.00000000003186, 50.00000000001103]]
-```
-
-Initial measurements:
-
-| Measurement | Time |
-|---|---:|
-| Plaintext computation | 0.19071 ms |
-| Key generation | 116.19600 ms |
-| Encryption | 350.52317 ms |
-| Encrypted computation | 315.65225 ms |
-| Decryption | 193.95475 ms |
-| Average numerical error | 1.578293051807 × 10⁻¹¹ |
-
-Note:
-
-- This was a single preliminary run.
-- Key generation includes evaluation multiplication key generation.
-- Encryption covers eight individually encrypted scalar elements.
-- The encrypted computation covers the operations used for the four output elements.
-- More repeated experiments and larger inputs are needed.
-- The plaintext computation is very small, so these measurements should not be treated as a general performance ratio.
-
-Status: Initial experiment completed; further evaluation pending.
+This is a preliminary single-run experiment. We need more runs and larger inputs before making general performance conclusions.
 
 ---
 
-## 9. Development Environment
+## 10. Current Project Status
 
-Our development environment is local-first.
+The project is currently in the prototype and experimental implementation stage.
 
-We are using a MacBook Air with Apple Silicon architecture.
-
-### Why Docker?
-
-Docker provides a consistent Linux environment for development and testing.
-
-It helps us:
-
-- Isolate dependencies.
-- Run Ubuntu.
-- Keep the development environment reproducible.
-- Avoid installing every Linux dependency directly on macOS.
-- Test OpenFHE in a controlled environment.
-
-Docker is not an AWS EC2 instance.
-
-Currently, the implementation is running locally. AWS EC2 may be considered as a future extension.
-
-### Current Environment
-
-| Component | Version / Configuration |
+| Component | Status |
 |---|---|
-| Host machine | MacBook Air |
-| Host architecture | Apple Silicon (ARM64) |
-| Container OS | Ubuntu 24.04 |
-| Container platform | linux/amd64 |
-| Python | 3.12.3 |
-| OpenFHE | 1.5.1.0.24.4 |
-| Container tool | Docker |
-
-### Architecture Challenge
-
-The initial ARM64 Docker environment could not import the installed OpenFHE package because its native binary was not compatible with that environment.
-
-To overcome this, we created an x86-64 Docker container using platform emulation.
-
-OpenFHE was successfully installed and imported.
-
----
-
-## 10. Tools and Technologies
-
-| Category | Technology |
-|---|---|
-| Programming language | Python |
-| Homomorphic Encryption | CKKS |
-| HE library | OpenFHE |
-| AI/ML framework | PyTorch |
-| Transformer model | DistilBERT |
-| Model library | Hugging Face Transformers |
-| Dataset | SST-2 |
-| Development environment | Docker |
-| Container OS | Ubuntu 24.04 |
-| Version control | Git and GitHub |
-| Data analysis | Python, CSV, Matplotlib |
-| Future deployment | AWS EC2 (optional) |
-
----
-
-## 11. Current Project Status
-
-| Task | Status |
-|---|---|
-| Project topic selection | Completed |
-| Research questions | Defined |
-| NEXUS paper study | Started |
-| GitHub repository | Created |
-| Docker setup | Completed |
-| Ubuntu environment | Completed |
+| GitHub repository setup | Completed |
+| Docker environment setup | Completed |
 | OpenFHE installation | Completed |
 | CKKS addition | Completed |
 | CKKS multiplication | Completed |
+| CKKS scalar performance experiment | Completed |
 | CKKS vector operations | Completed |
 | CKKS matrix multiplication | Completed |
-| Initial CKKS performance experiments | Completed |
-| DistilBERT baseline | Pending / to be confirmed |
-| SST-2 dataset loading | Instructions prepared; execution pending |
-| Threat model documentation | In progress |
-| Client-side key management | Planned |
-| Client encryption workflow | Planned |
-| Server-side encrypted computation | Planned |
-| Encrypted output transfer | Planned |
-| Client-side decryption | Planned |
-| Encrypted Transformer-related linear layer | Planned |
-| Accuracy evaluation | Pending |
-| Repeated performance experiments | Pending |
-| Security/privacy evaluation | Pending |
+| CKKS matrix performance experiment | Completed |
+| NEXUS paper analysis | In Progress |
+| Threat model documentation | In Progress |
+| Plaintext DistilBERT baseline | Pending |
+| SST-2 dataset evaluation | Pending |
+| Selected Transformer linear operation | Pending |
+| Client-side encryption workflow | Pending |
+| Server-side encrypted computation | Pending |
+| Encrypted output return | Pending |
+| Client-side decryption workflow | Pending |
+| Security analysis | In Progress |
+| Accuracy and performance comparison | Pending |
 | Final report | Pending |
-| Presentation video | Pending |
+| Final presentation | Pending |
 
 ---
 
-## 12. Next Steps
+## 11. Team Responsibilities
 
-Our next implementation tasks are:
+We have divided the project into modules.
 
-### Step 1: Load SST-2
+| Module | Work | Responsible |
+|---|---|---|
+| Module 1 | NEXUS paper analysis and security understanding | Dhruv |
+| Module 2 | GitHub, Docker, Python, and OpenFHE setup | Khushboo |
+| Module 3 | Plaintext DistilBERT and SST-2 baseline | Dhruv |
+| Module 4 | CKKS and OpenFHE experiments | Khushboo |
+| Module 5 | Client-server encrypted inference prototype | Both |
+| Module 6 | Accuracy, performance, and security evaluation | Both |
+| Module 7 | Documentation, report, and presentation | Both |
 
-- Install Hugging Face Datasets.
-- Download SST-2.
-- Inspect the training and validation splits.
-- Prepare the dataset for DistilBERT.
+### Khushboo's Responsibilities
 
-### Step 2: Implement Plaintext DistilBERT
+- Development environment setup.
+- Docker configuration.
+- OpenFHE installation.
+- CKKS scalar experiments.
+- CKKS vector experiments.
+- CKKS matrix experiments.
+- Performance measurements.
+- Client-side encryption implementation.
+- Contribution to security and evaluation.
 
-- Load pretrained DistilBERT.
-- Run sentiment classification.
-- Evaluate validation accuracy.
-- Measure inference time.
-- Save predictions and results.
+### Dhruv's Responsibilities
 
-### Step 3: Improve CKKS Experiments
+- NEXUS research paper analysis.
+- Threat model and security research.
+- Plaintext DistilBERT baseline.
+- SST-2 dataset evaluation.
+- Plaintext prediction and performance measurements.
+- Contribution to secure inference and evaluation.
 
-- Repeat matrix multiplication experiments.
-- Test different input sizes.
-- Test different CKKS configurations.
-- Measure numerical error and performance.
-- Save results to CSV.
+### Shared Responsibilities
 
-### Step 4: Implement an Encrypted Linear Layer
-
-Start with:
-
-```text
-Y = XW + b
-```
-
-- Implement the plaintext computation.
-- Implement corresponding supported CKKS operations.
-- Decrypt the encrypted result.
-- Compare numerical error.
-
-### Step 5: Build Client-Server Prototype
-
-- Generate keys on the client.
-- Keep the secret key private.
-- Encrypt input.
-- Send ciphertext to the server.
-- Perform selected encrypted computation.
-- Return encrypted output.
-- Decrypt the output on the client.
-
-### Step 6: Complete Evaluation
-
-- Compare plaintext and encrypted results.
-- Measure accuracy and numerical error.
-- Measure encryption and decryption overhead.
-- Measure encrypted computation time.
-- Analyze security and privacy limitations.
-- Generate graphs and tables.
+- Client-server integration.
+- Selected encrypted Transformer operation.
+- Accuracy comparison.
+- Security analysis.
+- Final report and presentation.
 
 ---
 
-## 13. Security Scope and Limitations
+## 12. Security Scope and Limitations
 
-Our initial security scope focuses on protecting user input and prediction output.
+Our initial security model assumes an **honest-but-curious server**.
 
-The model parameters are not our primary privacy target in the first prototype.
+This means the server follows the protocol but may try to learn information from the data it receives.
 
-### What We Aim to Protect
+Our main security objective is to protect the client's input during server-side computation.
 
-- Original user input.
-- Encrypted input.
-- Encrypted output.
-- Client secret key.
+We will focus on:
 
-### What We Do Not Claim
+- Keeping the secret key with the client.
+- Sending encrypted input to the server.
+- Performing supported computations on ciphertext.
+- Returning encrypted output.
+- Decrypting the output only on the client side.
+- Understanding the relevant CKKS security assumptions.
 
-- Complete protection against all possible attacks.
-- Protection of model parameters.
-- Protection against a malicious server returning incorrect computations.
-- Elimination of metadata leakage.
-- A complete production-ready secure Transformer system.
-- A formal security proof for our own implementation.
+There are also limitations:
 
-We will document the security assumptions and limitations honestly.
+1. Homomorphic Encryption does not automatically hide metadata such as ciphertext sizes, request timing, or communication patterns.
+2. CKKS introduces approximate numerical errors.
+3. A standard Transformer cannot run unchanged on CKKS ciphertext.
+4. Homomorphic Encryption alone does not guarantee that the server performs computations correctly.
+5. Our initial prototype does not implement verifiable computation or malicious-server integrity protection.
+6. Our project does not independently prove the security of CKKS.
 
----
-
-## 14. Challenges and Solutions
-
-### Challenge 1: OpenFHE Installation on Apple Silicon
-
-The initial ARM64 Docker environment could not import the installed OpenFHE package because of native binary compatibility.
-
-Solution:
-
-We created an x86-64 Docker container using platform emulation and successfully installed OpenFHE.
-
-### Challenge 2: CKKS Approximation
-
-CKKS performs approximate arithmetic, so decrypted results may not be exactly equal to plaintext results.
-
-Solution:
-
-We implemented addition, multiplication, vector, and matrix experiments and measured numerical approximation errors.
-
-### Challenge 3: Matrix Multiplication
-
-Our initial matrix multiplication implementation did not correctly calculate the dot products.
-
-Solution:
-
-We corrected the implementation by encrypting individual matrix elements and performing the required homomorphic multiplications and additions.
-
-### Challenge 4: Performance Overhead
-
-Encrypted computation requires additional operations compared with plaintext computation.
-
-Solution:
-
-We implemented performance experiments to measure key generation, encryption, computation, and decryption separately.
-
-More repeated experiments are still required.
-
-### Challenge 5: Full Transformer Inference
-
-A complete Transformer includes operations such as attention, Softmax, GELU, and LayerNorm. These are not all straightforward to implement using CKKS.
-
-Solution:
-
-We are focusing on selected Transformer-related operations rather than claiming full encrypted DistilBERT inference.
+We will explain these limitations in our final security analysis.
 
 ---
 
-## 15. Expected Final Deliverables
+## 13. Next Steps
 
-At the end of the project, we aim to deliver:
+Our next implementation steps are:
 
-1. A working local-first CKKS prototype using OpenFHE.
-2. Encrypted arithmetic, vector, and matrix experiments.
-3. A plaintext DistilBERT sentiment-classification baseline.
-4. A selected Transformer-related encrypted computation.
-5. A client-server workflow that keeps the secret key on the client.
-6. Encrypted output returned to the client.
-7. Experimental results comparing plaintext and encrypted computation.
-8. Accuracy, performance, and security analysis.
-9. Documentation of implementation challenges and limitations.
-10. A final research report and approximately 10-minute presentation.
+1. Complete the NEXUS paper analysis and threat model.
+2. Set up DistilBERT and the SST-2 dataset.
+3. Run the plaintext sentiment classification baseline.
+4. Record plaintext predictions, accuracy, and inference time.
+5. Select a suitable Transformer-related linear operation.
+6. Implement the selected operation in plaintext.
+7. Implement client-side CKKS encryption.
+8. Implement server-side encrypted computation.
+9. Return encrypted output to the client.
+10. Decrypt the output on the client side.
+11. Compare plaintext and encrypted results.
+12. Measure numerical error and performance overhead.
+13. Complete the security analysis.
+14. Prepare the final report and presentation.
 
 ---
 
-## 16. References
+## 14. Expected Final Results
 
-- NEXUS: Secure Transformer Inference Made Non-interactive.
-- Cheon et al., Homomorphic Encryption for Arithmetic of Approximate Numbers (CKKS), ASIACRYPT 2017.
-- Hugging Face SST-2 / GLUE Dataset: https://huggingface.co/datasets/nyu-mll/glue
-- Hugging Face Transformers: https://huggingface.co/docs/transformers
-- OpenFHE: https://openfhe.org/
+At the end of the project, we aim to have:
+
+- A working local-first CKKS prototype using OpenFHE.
+- Encrypted scalar, vector, and matrix operation experiments.
+- A plaintext DistilBERT baseline using SST-2.
+- Selected Transformer-related encrypted computation.
+- A client-server workflow that keeps the secret key on the client.
+- Encrypted output returned to the client.
+- Numerical accuracy comparisons.
+- Performance measurements.
+- A security analysis connected to provable security concepts.
+- A final research report and recorded presentation.
+
+Our final evaluation will focus on the three main research questions: accuracy, security, and performance.
+
+---
+
+## 15. Final Presentation
+
+The instructor requested an approximately 10-minute recorded presentation.
+
+We plan to cover:
+
+1. Project topic and motivation.
+2. NEXUS research paper and related work.
+3. CKKS and Homomorphic Encryption.
+4. Provable security concepts from the course.
+5. Client-server architecture.
+6. Implementation and experiments.
+7. Accuracy and performance results.
+8. Challenges and solutions.
+9. Security limitations.
+10. Conclusion and future work.
+
+**Presentation recording:** To be added after completion.
+
+---
+
+## 16. Detailed Project Plan
+
+For the complete project plan, module descriptions, implementation details, experiment status, security discussion, and presentation requirements, see:
+
+[`PROJECT_PLAN.md`](PROJECT_PLAN.md)
 
 ---
 
 ## 17. Conclusion
 
-This project uses NEXUS as its research foundation but focuses on a smaller and more manageable implementation.
+Through this project, we want to understand how Homomorphic Encryption can help protect user data during AI inference.
 
-So far, we have set up our local Docker environment, installed OpenFHE, and implemented CKKS addition, multiplication, vector operations, matrix multiplication, and initial performance experiments.
+So far, we have set up our local development environment and successfully tested CKKS addition, multiplication, vector operations, matrix multiplication, and preliminary performance measurements using OpenFHE.
 
-Our next major goal is to connect these cryptographic experiments with the AI component and build a client-server prototype.
+Our next step is to connect these experiments with selected Transformer-related computations and develop the client-server encrypted inference workflow.
 
-Through this project, we aim to understand and evaluate three important aspects of privacy-preserving Transformer-related computation:
+We want to understand not only whether encrypted computation works, but also how much accuracy and performance overhead it introduces and what privacy guarantees it provides.
 
-- Accuracy
-- Performance
-- Security and privacy
+The main focus of our project remains:
 
-Our focus is on practical implementation, measurable experimental results, and an honest discussion of the limitations of Homomorphic Encryption.
+**Accuracy – Security – Performance**
+
+---
