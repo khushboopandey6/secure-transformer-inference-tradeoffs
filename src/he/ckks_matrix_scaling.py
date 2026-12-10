@@ -138,6 +138,13 @@ def main():
 
     cc = GenCryptoContext(params)
 
+    # Get the CKKS configuration
+    ring_dimension = cc.GetRingDimension()
+    security_level = str(params.GetSecurityLevel())
+
+    print("Ring Dimension:", ring_dimension)
+    print("Security Level:", security_level)
+
     cc.Enable(PKESchemeFeature.PKE)
     cc.Enable(PKESchemeFeature.KEYSWITCH)
     cc.Enable(PKESchemeFeature.LEVELEDSHE)
@@ -247,7 +254,9 @@ def main():
             "Encrypted_Computation_s": compute_time,
             "Decryption_s": decrypt_time,
             "Average_Numerical_Error": average_error,
-            "Maximum_Numerical_Error": maximum_error
+            "Maximum_Numerical_Error": maximum_error,
+            "Ring_Dimension": ring_dimension,
+            "Security_Level": security_level
         })
 
     # Save results in a CSV file

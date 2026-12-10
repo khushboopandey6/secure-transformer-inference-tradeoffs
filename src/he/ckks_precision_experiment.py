@@ -176,6 +176,13 @@ def main():
 
             cc = GenCryptoContext(params)
 
+            # Get the CKKS configuration
+            ring_dimension = cc.GetRingDimension()
+            security_level = str(params.GetSecurityLevel())
+
+            print("Ring Dimension:", ring_dimension)
+            print("Security Level:", security_level)
+
             cc.Enable(PKESchemeFeature.PKE)
 
             cc.Enable(PKESchemeFeature.KEYSWITCH)
@@ -284,7 +291,9 @@ def main():
 
                 "Average_Numerical_Error": average_error,
 
-                "Maximum_Numerical_Error": maximum_error
+                "Maximum_Numerical_Error": maximum_error,
+                "Ring_Dimension": ring_dimension,
+                "Security_Level": security_level
 
             })
 
@@ -333,7 +342,9 @@ def main():
                 current_runs.append(result)
 
         summary_row = {
-            "Scaling_Modulus_Size": scaling_size
+            "Scaling_Modulus_Size": scaling_size,
+            "Ring_Dimension": current_runs[0]["Ring_Dimension"],
+            "Security_Level": current_runs[0]["Security_Level"]
         }
 
         for metric in metrics:

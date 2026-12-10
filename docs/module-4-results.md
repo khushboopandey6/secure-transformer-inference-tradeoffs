@@ -171,3 +171,24 @@ Experiment results:
 
 Detailed experiment notes are available in the `docs/`
 folder.
+
+## 10. CKKS Configuration and Security Level
+
+I also checked the CKKS configuration used in the experiments.
+
+OpenFHE generated the following configuration values:
+
+| Configuration | Observed value |
+|---|---|
+| Ring dimension | 16384 |
+| Security level | HEStd_128_classic |
+| Multiplicative depth | 2 |
+| Scaling modulus size | 40, 50, or 55, depending on the experiment |
+
+The scalar performance, matrix performance, and matrix scaling experiments used a scaling modulus size of 50. The precision experiment tested sizes 40, 50, and 55.
+
+I retrieved the ring dimension from the generated CryptoContext using `GetRingDimension()` and the security level from the CKKS parameters using `GetSecurityLevel()`.
+
+I also recorded both values in the raw and summary CSV result files.
+
+The security level is the OpenFHE configuration selection for these experiments. Recording it does not mean that our project independently proves the security of CKKS or the complete application.

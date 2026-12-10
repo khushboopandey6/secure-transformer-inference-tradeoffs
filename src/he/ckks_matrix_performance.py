@@ -134,6 +134,13 @@ def main():
 
     cc = GenCryptoContext(params)
 
+    # Get the CKKS configuration
+    ring_dimension = cc.GetRingDimension()
+    security_level = str(params.GetSecurityLevel())
+
+    print("Ring Dimension:", ring_dimension)
+    print("Security Level:", security_level)
+
     cc.Enable(PKESchemeFeature.PKE)
     cc.Enable(PKESchemeFeature.KEYSWITCH)
     cc.Enable(PKESchemeFeature.LEVELEDSHE)
@@ -196,7 +203,9 @@ def main():
             "Encryption_s": encryption_time,
             "Encrypted_Computation_s": computation_time,
             "Decryption_s": decryption_time,
-            "Average_Numerical_Error": average_error
+            "Average_Numerical_Error": average_error,
+            "Ring_Dimension": ring_dimension,
+            "Security_Level": security_level
         })
 
         print("Decrypted result:", decrypted_result)
@@ -220,7 +229,10 @@ def main():
         writer.writerows(results)
 
     # Calculate average and standard deviation
-    metrics = fieldnames[1:]
+    metrics = [
+        name for name in fieldnames
+        if name not in ("Run", "Ring_Dimension", "Security_Level")
+    ]
 
     summary_file = os.path.join(
         output_dir,
@@ -235,7 +247,9 @@ def main():
         writer.writerow([
             "Metric",
             "Average",
-            "Standard_Deviation"
+            "Standard_Deviation",
+            "Ring_Dimension",
+            "Security_Level"
         ])
 
         for metric in metrics:
@@ -248,7 +262,9 @@ def main():
             writer.writerow([
                 metric,
                 average,
-                std_dev
+                std_dev,
+                ring_dimension,
+                security_level
             ])
 
             print(

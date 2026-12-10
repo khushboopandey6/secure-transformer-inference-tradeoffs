@@ -12,6 +12,12 @@ def main():
 
     cc = GenCryptoContext(params)
 
+    ring_dimension = cc.GetRingDimension()
+    security_level = str(params.GetSecurityLevel())
+
+    print("Ring Dimension:", ring_dimension)
+    print("Security Level:", security_level)
+
     cc.Enable(PKESchemeFeature.PKE)
     cc.Enable(PKESchemeFeature.KEYSWITCH)
     cc.Enable(PKESchemeFeature.LEVELEDSHE)
@@ -53,7 +59,9 @@ def main():
             computation_time,
             decryption_time,
             final_value,
-            error
+            error,
+            ring_dimension,
+            security_level
         ])
 
         print(f"Run {i + 1}: Result = {final_value:.10f}")
@@ -73,7 +81,9 @@ def main():
             "Computation_Time",
             "Decryption_Time",
             "Decrypted_Result",
-            "Numerical_Error"
+            "Numerical_Error",
+            "Ring_Dimension",
+            "Security_Level"
         ])
 
         writer.writerows(results)
