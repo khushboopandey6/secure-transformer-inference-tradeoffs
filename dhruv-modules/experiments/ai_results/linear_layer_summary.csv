@@ -1,0 +1,2 @@
+num_examples,input_dim,output_dim,max_abs_diff_vs_model_logits,accuracy_from_Y,plaintext_linear_ms_per_example
+872,768,2,4.161e-06,0.910550,0.001321

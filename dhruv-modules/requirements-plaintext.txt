@@ -1,0 +1,6 @@
+# Plaintext AI baseline (Module 3). Install in a SEPARATE venv from the OpenFHE one.
+# Run this part natively on the Mac (arm64) - no Docker needed.
+torch
+transformers
+datasets
+numpy
