@@ -4,3 +4,4 @@ torch
 transformers
 datasets
 numpy
+matplotlib   # only needed for compare_secure_results.py --plots

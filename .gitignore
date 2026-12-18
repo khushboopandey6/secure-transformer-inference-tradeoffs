@@ -13,3 +13,12 @@ __pycache__/
 
 # OS files
 .DS_Store
+
+# Local virtual environments and test output
+.venv-plaintext/
+.venv-compare/
+test_output/
+dummy_decrypted_logits.csv
+
+# Backup copies of result files
+*.bak

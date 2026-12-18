@@ -100,7 +100,7 @@ matches the one the parameters were estimated for.
 | Scenario | What the attacker tries | Status in our prototype |
 |---|---|---|
 | Read the input from ciphertexts | Break RLWE encryption | Prevented under A1 and A2 |
-| Steal the secret key | Obtain it from messages or storage | Prevented by design if it is never serialised; to test in Module 5 |
+| Steal the secret key | Obtain it from messages or storage | Not sent: in the separate-process test the server receives only the context, encrypted input, evaluation keys and weights (one sample, `serialization_process_test.py`); the main run is still in one process |
 | Use evaluation keys to decrypt | Exploit key material the server holds | Believed safe under A6 |
 | Wrong result | Return a bad ciphertext | **Not prevented** (no integrity) |
 | Decryption-based key recovery | Observe decryptions of results | Avoided by keeping decryptions client-side (A4) |
@@ -128,13 +128,13 @@ matches the one the parameters were estimated for.
 
 ## 12. Implementation checklist (for Module 5)
 
-- [ ] Secret key object exists only in the client process; never written to a file or message the server can read.
-- [ ] The server module never imports or receives the secret key; add a test for this.
-- [ ] Only ciphertexts, the public key and evaluation keys are serialised and sent.
-- [ ] Decrypted results stay on the client; comparison with plaintext happens client-side.
-- [ ] Record ring dimension, security level, depth and scale in every results file.
-- [ ] Log ciphertext sizes and request counts so we can describe the metadata leakage with numbers.
-- [ ] Evaluate only the computation the CKKS parameters were chosen for (one linear layer, depth 2); do not reuse the same context for different circuits.
+- [x] Secret key object exists only in the client process; never written to a file or message the server can read. (Checked in the one-sample separate-process test.)
+- [x] The server module never imports or receives the secret key. `serialization_server.py` reads only the request files; `serialization_process_test.py` passes (max error 3.5e-12 in our run).
+- [x] Only ciphertext, context and evaluation keys (plus the plaintext weights and bias the server already owns) are serialised and sent; the public key is not needed by the server.
+- [x] Decrypted results stay on the client; comparison with plaintext happens client-side.
+- [ ] Record ring dimension, security level, depth and scale in every results file. (Ring dimension is recorded in the Module 5 performance summary; security level, depth and scale are documented in Section 14.)
+- [x] Log ciphertext sizes and request counts so we can describe the metadata leakage with numbers. (Input 1,049,681 bytes, output 1,575,486 bytes, 872 requests.)
+- [x] Evaluate only the computation the CKKS parameters were chosen for (one linear layer, depth 2); do not reuse the same context for different circuits.
 
 ## 13. Informal simulation argument for our setting
 

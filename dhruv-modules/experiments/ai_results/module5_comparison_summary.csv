@@ -1,0 +1,15 @@
+metric,value
+num_samples,872
+mean_absolute_error,1.84094421903e-12
+mean_absolute_error_logit_0,1.81238867727e-12
+mean_absolute_error_logit_1,1.86949976078e-12
+max_absolute_error,8.26894108741e-12
+rmse,2.30703712852e-12
+predictions_matching,872
+prediction_agreement,1
+predictions_changed,0
+plaintext_accuracy,0.910550458716
+decrypted_accuracy,0.910550458716
+accuracy_difference,0
+min_plaintext_logit_gap,0.064182950014
+gap_to_max_error_ratio,7761930981.92

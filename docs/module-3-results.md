@@ -16,7 +16,7 @@ This module gives us the **plaintext reference** that the encrypted prototype is
 | Dataset | GLUE SST-2, validation split (872 labelled sentences) |
 | Labels | 0 = negative, 1 = positive |
 | Hardware | Apple Silicon Mac (arm64), CPU only, 4 PyTorch threads |
-| Software | PyTorch 2.14.1, NumPy 2.5.4 |
+| Software | Python 3.10.6, PyTorch 2.14.1, NumPy 2.2.6, Transformers 5.20.2, Datasets 5.2.0 |
 | Batch size | 32 (for the batched timing) |
 | Max sequence length | 128 tokens |
 
