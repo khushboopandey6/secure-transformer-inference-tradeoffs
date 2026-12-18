@@ -1,0 +1,11 @@
+metric,value,unit
+context_creation_time,0.08361662499373779,seconds
+key_generation_time,0.43927379199885763,seconds
+total_inference_time,908.1454617890122,seconds
+average_encryption_time,0.06368233471691775,seconds
+average_server_computation_time,0.8404934934959274,seconds
+average_decryption_time,0.11766339406506489,seconds
+total_samples,872,samples
+ring_dimension,16384,dimension
+average_input_ciphertext_size,1049681.0,bytes
+average_output_ciphertext_size,1575486.0,bytes

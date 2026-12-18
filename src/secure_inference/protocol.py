@@ -114,3 +114,13 @@ def decrypt_logits(cc, secret_key, encrypted_logits):
         results.append(value)
 
     return results
+
+
+def get_ciphertext_size(ciphertext):
+    # Measure the serialized ciphertext size in bytes
+    serialized = openfhe.Serialize(
+        ciphertext,
+        openfhe.BINARY
+    )
+
+    return len(serialized)
