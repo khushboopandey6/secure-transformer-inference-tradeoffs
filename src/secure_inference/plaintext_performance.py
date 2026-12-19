@@ -3,7 +3,7 @@ import time
 import csv
 
 # Load the classifier data
-data = np.load("dhruv-modules/experiments/ai_results/classifier_head_data.npz")
+data = np.load("experiments/ai_results/classifier_head_data.npz")
 
 X = data["X"]
 W = data["W"]

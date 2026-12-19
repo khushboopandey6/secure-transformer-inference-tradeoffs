@@ -7,11 +7,11 @@ It is written to a file named dummy_decrypted_logits.csv next to the .npz by def
 overwrite Khushboo's real experiments/secure_inference/decrypted_logits.csv. Do not commit dummy files.
 
 Examples (from the repository root):
-    python dhruv-modules/src/plaintext/make_dummy_decrypted_logits.py                    # tiny noise, all 872 samples
-    python dhruv-modules/src/plaintext/make_dummy_decrypted_logits.py --noise 0          # perfect copy
-    python dhruv-modules/src/plaintext/make_dummy_decrypted_logits.py --noise 3          # big noise: some predictions flip
-    python dhruv-modules/src/plaintext/make_dummy_decrypted_logits.py --n 100            # first 100 samples only
-    python dhruv-modules/src/plaintext/make_dummy_decrypted_logits.py --n 100 --random-subset --shuffle
+    python src/plaintext/make_dummy_decrypted_logits.py                    # tiny noise, all 872 samples
+    python src/plaintext/make_dummy_decrypted_logits.py --noise 0          # perfect copy
+    python src/plaintext/make_dummy_decrypted_logits.py --noise 3          # big noise: some predictions flip
+    python src/plaintext/make_dummy_decrypted_logits.py --n 100            # first 100 samples only
+    python src/plaintext/make_dummy_decrypted_logits.py --n 100 --random-subset --shuffle
 """
 
 import argparse
@@ -21,7 +21,7 @@ import os
 import numpy as np
 
 DEFAULT_NPZ = [
-    "dhruv-modules/experiments/ai_results/classifier_head_data.npz",
+    "experiments/ai_results/classifier_head_data.npz",
     "experiments/ai_results/classifier_head_data.npz",
 ]
 

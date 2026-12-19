@@ -6,17 +6,17 @@ Reads (all already in the repository):
   experiments/module_6_evaluation/memory_usage_summary.csv
   experiments/module_6_evaluation/parameter_comparison.csv
   experiments/module_6_evaluation/plaintext_performance.csv
-  dhruv-modules/experiments/ai_results/plaintext_baseline_summary.csv
-  dhruv-modules/experiments/ai_results/linear_layer_summary.csv
-  dhruv-modules/experiments/ai_results/plaintext_predictions.csv
-  dhruv-modules/experiments/ai_results/module5_comparison_summary.csv
+  experiments/ai_results/plaintext_baseline_summary.csv
+  experiments/ai_results/linear_layer_summary.csv
+  experiments/ai_results/plaintext_predictions.csv
+  experiments/ai_results/module5_comparison_summary.csv
 
 Writes to experiments/module_6_evaluation/:
   figures/*.png
   module6_summary_table.csv      (metric, value, source file)
 
 Usage (from the repository root):
-    python dhruv-modules/src/plaintext/make_module6_figures.py
+    python src/plaintext/make_module6_figures.py
 
 Needs NumPy and matplotlib only.
 """
@@ -29,7 +29,7 @@ import numpy as np
 
 SECURE = "experiments/secure_inference"
 MODULE6 = "experiments/module_6_evaluation"
-AI = "dhruv-modules/experiments/ai_results"
+AI = "experiments/ai_results"
 
 FILES = {
     "per_sample": f"{SECURE}/secure_inference_performance.csv",

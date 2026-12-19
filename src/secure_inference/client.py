@@ -17,7 +17,7 @@ from src.secure_inference.server import process_request
 
 # Load the classifier data
 data = np.load(
-    "dhruv-modules/experiments/ai_results/classifier_head_data.npz",
+    "experiments/ai_results/classifier_head_data.npz",
     allow_pickle=False
 )
 

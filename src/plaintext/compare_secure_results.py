@@ -13,9 +13,9 @@ What it does
   6. saves a per-sample comparison CSV, a summary CSV and (optionally) four graphs
 
 Usage (from the repository root):
-    python dhruv-modules/src/plaintext/compare_secure_results.py
-    python dhruv-modules/src/plaintext/compare_secure_results.py --plots
-    python dhruv-modules/src/plaintext/compare_secure_results.py --decrypted path/to/decrypted_logits.csv --require-all
+    python src/plaintext/compare_secure_results.py
+    python src/plaintext/compare_secure_results.py --plots
+    python src/plaintext/compare_secure_results.py --decrypted path/to/decrypted_logits.csv --require-all
 
 Only NumPy is required. Graphs need matplotlib (pip install matplotlib).
 """
@@ -29,7 +29,7 @@ import sys
 import numpy as np
 
 NPZ_CANDIDATES = [
-    "dhruv-modules/experiments/ai_results/classifier_head_data.npz",
+    "experiments/ai_results/classifier_head_data.npz",
     "experiments/ai_results/classifier_head_data.npz",
 ]
 DECRYPTED_CANDIDATES = [

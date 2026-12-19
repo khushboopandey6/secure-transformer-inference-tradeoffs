@@ -13,7 +13,7 @@ from src.secure_inference.protocol import (
 print("Loading classifier data...")
 
 data = np.load(
-    "dhruv-modules/experiments/ai_results/classifier_head_data.npz"
+    "experiments/ai_results/classifier_head_data.npz"
 )
 
 X = data["X"]

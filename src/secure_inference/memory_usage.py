@@ -15,7 +15,7 @@ from src.secure_inference.protocol import (
 from src.secure_inference.server import process_request
 
 
-DATA_PATH = "dhruv-modules/experiments/ai_results/classifier_head_data.npz"
+DATA_PATH = "experiments/ai_results/classifier_head_data.npz"
 OUTPUT_PATH = "experiments/module_6_evaluation/memory_usage.csv"
 
 
