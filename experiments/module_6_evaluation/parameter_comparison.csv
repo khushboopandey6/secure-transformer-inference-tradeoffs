@@ -1,0 +1,6 @@
+experiment,parameter,parameter_value,computation_time_seconds,average_numerical_error,maximum_numerical_error,ring_dimension,security_level
+CKKS Precision,Scaling Modulus Size,40,2.6702854432001915,3.1028139257927025e-08,7.23125879176223e-08,16384,SecurityLevel.HEStd_128_classic
+CKKS Precision,Scaling Modulus Size,50,2.769881159600118,2.3652901859350094e-11,5.2452264753810596e-11,16384,SecurityLevel.HEStd_128_classic
+CKKS Precision,Scaling Modulus Size,55,2.6380430425997474,9.612755036414455e-13,2.1373125491663814e-12,16384,SecurityLevel.HEStd_128_classic
+Matrix Scaling,Matrix Size,4x4,2.620633210000051,3.432809592140984e-11,1.0750511592050316e-10,16384,SecurityLevel.HEStd_128_classic
+Matrix Scaling,Matrix Size,8x8,29.047587513000053,8.029310549773072e-11,2.532942744437605e-10,16384,SecurityLevel.HEStd_128_classic

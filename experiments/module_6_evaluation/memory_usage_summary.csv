@@ -1,0 +1,7 @@
+stage,measurement_count,average_memory_mb,minimum_memory_mb,maximum_memory_mb
+initial_memory,1,108.46,108.46,108.46
+after_context_creation,1,114.71,114.71,114.71
+after_key_generation,1,193.07,193.07,193.07
+after_encryption,872,198.28,193.13,200.2
+after_server_computation,872,198.14,195.61,200.3
+after_decryption,872,198.31,195.79,200.21
