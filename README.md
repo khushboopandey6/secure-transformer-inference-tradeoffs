@@ -22,9 +22,9 @@ Our main goal is to understand the trade-offs between:
 
 ## 2. Final Project Presentation
 
-**Final Project Video (approximately 10 minutes):**
+**Final Project Video:**
 
-[Watch Our Final Project Presentation](PASTE_YOUR_VIDEO_LINK_HERE)
+[Watch Our Final Project Presentation](https://drive.google.com/file/d/1NWR9rP8GPGp0_5oCG8gPdwdWy8TkQfHt/view?usp=sharing)
 
 ## 3. Research Questions
 
