@@ -26,8 +26,6 @@ Our main goal is to understand the trade-offs between:
 
 [Watch Our Final Project Presentation](PASTE_YOUR_VIDEO_LINK_HERE)
 
-Replace the placeholder above with the shareable Google Drive, YouTube, or other video link.
-
 ## 3. Research Questions
 
 Our project focuses on three main research questions.
