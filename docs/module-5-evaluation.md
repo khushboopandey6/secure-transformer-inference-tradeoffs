@@ -1,6 +1,6 @@
 # Module 5 Evaluation: Encrypted vs Plaintext Classifier Output
 
-All accuracy numbers come from `experiments/ai_results/module5_comparison_summary.csv`, produced by running
+All accuracy numbers come from `dhruv-modules/experiments/ai_results/module5_comparison_summary.csv`, produced by running
 `compare_secure_results.py` on `experiments/secure_inference/decrypted_logits.csv` (all 872 samples). All performance numbers come from
 `experiments/secure_inference/secure_inference_performance.csv` and `secure_inference_performance_summary.csv`.
 
@@ -44,12 +44,11 @@ Only the final linear layer is evaluated under encryption. The earlier DistilBER
 | Maximum absolute error | 8.27e-12 |
 | Root mean squared error | 2.31e-12 |
 
-Graph: `experiments/ai_results/module5_plots/error_distribution.png`.
+Graph: `dhruv-modules/experiments/ai_results/module5_plots/error_distribution.png`.
 
 For comparison, the Module 4 precision experiment reported average errors of about 3.1e-8 (scaling size 40),
 2.4e-11 (size 50) and 9.6e-13 (size 55) (maximum errors 7.2e-8, 5.2e-11 and 2.1e-12). The Module 5 error at size 50 is about ten times
-smaller than the Module 4 average at size 50. The two experiments compute different things (random test values versus this dot
-product), so the numbers are not directly comparable, and we did not investigate the difference.
+smaller than the Module 4 average at size 50. The two experiments compute different things (a 4 x 4 matrix multiplication on small fixed values versus this 768-term dot product), so the numbers are not directly comparable, and we did not investigate the difference.
 
 ## 4. Prediction agreement
 

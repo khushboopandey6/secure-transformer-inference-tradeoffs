@@ -49,6 +49,7 @@ Details and graphs: `docs/module-5-evaluation.md`.
 - Raising the scaling size from 40 to 55 bits cut the average error by a factor of about 32,000, and the computation time did not change
   in any measurable way (2.64 to 2.77 s).
 - Quadrupling the number of matrix elements (4 x 4 to 8 x 8) made the computation about 11 times slower, while the error stayed in the same range.
+- The precision rows come from a 4 x 4 matrix multiplication on small fixed values, repeated five times per setting with fresh keys.
 - All configurations used ring dimension 16384 and `HEStd_128_classic`. Only the scaling size and the matrix size were varied, so we cannot say
   how other settings (ring dimension, depth) behave.
 - The Module 5 run used scaling size 50. Even the least precise tested setting (size 40, maximum error 7.2e-8) would leave the error roughly 890,000 times smaller than the smallest logit gap, but only size 50 was run on the real classifier.
@@ -157,8 +158,8 @@ the number of requests and when they arrive. It also knows the weights, because 
 From the repository root, after pulling the Module 5 and Module 6 work:
 
 ```bash
-python src/plaintext/compare_secure_results.py --require-all --plots   # accuracy
-python src/plaintext/make_module6_figures.py                           # graphs and summary table
+python dhruv-modules/src/plaintext/compare_secure_results.py --require-all --plots   # accuracy
+python dhruv-modules/src/plaintext/make_module6_figures.py                           # graphs and summary table
 ```
 
 The encrypted timing, memory and plaintext-layer measurements come from `src/secure_inference/client.py`, `memory_usage.py`,
