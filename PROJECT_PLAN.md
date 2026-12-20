@@ -885,17 +885,17 @@ The project is currently in the prototype and experimental implementation stage.
 | CKKS vector operations | Completed | Khushboo |
 | CKKS matrix multiplication | Completed | Khushboo |
 | CKKS matrix performance experiment | Completed | Khushboo |
-| NEXUS paper analysis | In Progress | Dhruv |
-| Threat model documentation | In Progress | Dhruv |
-| Plaintext DistilBERT baseline | Pending | Dhruv |
-| SST-2 dataset evaluation | Pending | Dhruv |
-| Selected Transformer linear operation | Pending | Both |
-| Client-side encryption workflow | Pending | Both |
-| Server-side encrypted computation | Pending | Both |
-| Encrypted output return | Pending | Both |
-| Client-side decryption workflow | Pending | Both |
+| NEXUS paper analysis | Completed | Dhruv |
+| Threat model documentation | Completed | Dhruv |
+| Plaintext DistilBERT baseline | Completed | Dhruv |
+| SST-2 dataset evaluation | Completed | Dhruv |
+| Selected Transformer linear operation | Completed | Both |
+| Client-side encryption workflow | Completed | Both |
+| Server-side encrypted computation | Completed | Both |
+| Encrypted output return | Completed | Both |
+| Client-side decryption workflow | Completed | Both |
 | Security analysis | In Progress | Both |
-| Accuracy and performance comparison | Pending | Both |
+| Accuracy and performance comparison | Completed | Both |
 | Final report | Pending | Both |
 | Final recorded presentation | Pending | Both |
 
