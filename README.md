@@ -231,7 +231,6 @@ All team code and experiment files are organized into shared project directories
 secure-transformer-inference-tradeoffs/
 │
 ├── README.md
-├── requirements.txt
 ├── requirements-plaintext.txt
 │
 ├── docs/
