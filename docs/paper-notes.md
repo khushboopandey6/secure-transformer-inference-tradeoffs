@@ -226,7 +226,7 @@ which is why no further messages need simulating. This is a sketch rather than a
 - **Rotation / automorphism ("substitution"):** moves values between slots. Needs a key-switch and rotation keys.
 - **Rescaling and levels:** each multiplication consumes a level; a leveled scheme has a fixed depth budget L.
 - **Bootstrapping:** refreshes a nearly exhausted ciphertext, but is very expensive. NEXUS spends over 60% of its time here.
-- **Keys:** public key, secret key, and evaluation keys (relinearisation, rotation) that the server needs.
+- **Keys:** CKKS supports public, secret and evaluation keys, including relinearisation and rotation keys. In our separate-process classifier test, only the EvalSum evaluation keys go to the server.
 - **Semantic security / IND-CPA:** an attacker cannot tell which of two chosen messages was encrypted.
 
 ## 9. CKKS security literature (to read and cite)

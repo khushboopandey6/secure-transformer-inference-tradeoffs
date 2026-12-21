@@ -284,8 +284,8 @@ Docker provides a controlled Linux environment for running the Python and OpenFH
                   SERVER
         ---------------------------
         6. Receive ciphertext
-        7. Receive required public
-           and evaluation keys
+        7. Load CKKS context and
+           EvalSum keys by tag
         8. Perform supported
            encrypted computation
         9. Return ciphertext
@@ -312,7 +312,7 @@ The client is responsible for:
 - Generating the CKKS key material.
 - Encrypting the numerical input.
 - Keeping the secret key private.
-- Sending ciphertext and necessary evaluation material to the server.
+- Preparing the ciphertext, CKKS context, EvalSum keys, key tag, plaintext weights and bias for the server.
 - Receiving the encrypted result.
 - Decrypting the result locally.
 
@@ -323,7 +323,7 @@ The client is responsible for:
 The server is responsible for:
 
 - Receiving encrypted numerical input.
-- Receiving the public and evaluation keys required for computation.
+- Loading the CKKS context, EvalSum keys, key tag, plaintext weights and bias.
 - Performing supported encrypted mathematical operations.
 - Returning the encrypted result to the client.
 
@@ -945,7 +945,7 @@ The client will:
 The server will:
 
 - Receive encrypted input.
-- Receive required public and evaluation keys.
+- Load the CKKS context, EvalSum keys, key tag, plaintext weights and bias.
 - Perform the selected encrypted operation.
 - Return encrypted output.
 
@@ -1038,7 +1038,7 @@ docker run -it \
   ubuntu:24.04 bash
 ```
 
-We installed the required system dependencies and created a Python virtual environment inside the container.
+See [README Section 11](README.md#11-fresh-classifier-run) for the Ubuntu packages, Python environment, pinned OpenFHE dependencies and test commands to run inside the container.
 
 After installation, the OpenFHE import worked successfully.
 
@@ -1114,7 +1114,7 @@ The workflow aims to ensure:
 
 The secret key is generated and retained by the client.
 
-The server receives only the public and evaluation material required for the supported encrypted computations.
+In the separate-process test, only the EvalSum evaluation keys are transmitted as key material. The public key and EvalMult evaluation key stay on the client.
 
 The secret key must never be transmitted to the server.
 

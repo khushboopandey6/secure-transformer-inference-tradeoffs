@@ -138,9 +138,9 @@ difference = np.abs(
 )
 
 print("Maximum absolute error:", np.max(difference))
-print("Serialization round trip:", "PASSED" if np.max(difference) < 1e-6 else "FAILED")
 
-if np.max(difference) >= 1e-6:
-    raise RuntimeError("Serialization test did not match plaintext results.")
+if not np.isfinite(difference).all() or np.max(difference) >= 1e-6:
+    raise RuntimeError("Round-trip logits are non-finite or differ by at least 1e-6.")
 
+print("Serialization round trip: PASSED")
 print("\nOne-sample serialization test completed successfully!")

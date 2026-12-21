@@ -118,9 +118,9 @@ Dhruv's Mac), so treat the ratios as rough.
 
 - Only the final classifier layer is encrypted. The earlier layers, and all non-linear parts such as GELU, Softmax and LayerNorm, run in plaintext.
 - One model, one dataset (SST-2 validation), one set of CKKS parameters and one machine for the encrypted run.
-- The main 872-sample run (`client.py`) calls the server function inside the same Python process. A separate-process test
-  (`serialization_process_test.py`) passes for one sample: the server process receives only the serialized context, the encrypted
-  input, the evaluation keys and the model weights, and never the secret key. The full evaluation was not repeated that way.
+- The main 872-sample run (`client.py`) calls the server function in the same Python process. The separate-process test
+  (`serialization_process_test.py`) uses sample 0. Its request includes the encrypted input, CKKS context, EvalSum keys,
+  key tag, plaintext weights and bias. The public, secret and EvalMult keys stay with the client.
 - The same keys are reused for all 872 samples.
 - The comparison measures numerical accuracy only. It does not prove security (see `threat-model.md`).
 - The server holds the weights in plaintext, so model privacy is not evaluated.
