@@ -132,7 +132,7 @@ print("\nPlaintext logits:", expected)
 print("Decrypted logits:", decrypted)
 print("Maximum absolute error:", np.max(difference))
 
-if np.max(difference) >= 1e-6:
-    raise RuntimeError("Separate-process results do not match.")
+if not np.isfinite(difference).all() or np.max(difference) >= 1e-6:
+    raise RuntimeError("Separate-process logits are non-finite or differ by at least 1e-6.")
 
 print("\nSeparate-process serialization test: PASSED")

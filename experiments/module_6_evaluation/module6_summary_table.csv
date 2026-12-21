@@ -43,4 +43,4 @@ distinct_output_ciphertext_sizes,1,experiments/secure_inference/secure_inference
 spearman_server_time_vs_word_count,-0.01636060273622654,computed
 spearman_server_time_vs_label,-0.0067345020972215675,computed
 spearman_server_time_vs_sample_index,0.6552825979886742,computed
-spearman_5pct_threshold_abs,np.float64(0.06641206646202633),computed (approximate)
+spearman_5pct_threshold_abs,0.06641206646202633,computed (approximate)

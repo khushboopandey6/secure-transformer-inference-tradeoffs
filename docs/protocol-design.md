@@ -18,12 +18,12 @@ After the computation, the server sends the encrypted result back to the client.
 
 The client then decrypts the result using its secret key.
 
-The basic workflow is:
+The separate-process test uses the following steps for sample 0.
 
 1. Client prepares the input.
 2. Client generates the encryption keys.
 3. Client encrypts the input.
-4. Client sends the ciphertext and required evaluation keys to the server.
+4. Client writes the ciphertext, CKKS context, EvalSum keys, key tag, plaintext weights and bias to a temporary directory.
 5. Server performs calculations on the encrypted data.
 6. Server sends the encrypted result back.
 7. Client decrypts the result.
@@ -37,29 +37,19 @@ The main responsibilities of the client are:
 - Prepare the numerical input.
 - Create the CKKS encryption context.
 - Generate the public key and secret key.
-- Generate the evaluation keys needed for supported operations.
+- Generate the EvalMult and EvalSum evaluation keys.
 - Encrypt the input values.
-- Send the ciphertext and required public and evaluation keys to the server.
+- Include only the EvalSum keys as key material in the request.
 - Receive the encrypted result.
 - Decrypt the result using the secret key.
 
-The secret key stays with the client and is never shared with the server.
-
-For our current experiments, the input can be a small vector or matrix of numerical values.
+The public key, secret key and EvalMult evaluation key stay with the client. The classifier input is a 768-dimensional feature vector.
 
 ## 4. Server Side
 
-The server receives the encrypted input from the client.
-
-It also receives the public and evaluation keys required for the supported calculations.
-
-The server performs operations directly on the ciphertext.
-
-For example, in our current experiments, we have tested encrypted addition and multiplication. We have also tested matrix multiplication using CKKS operations.
-
-The server does not decrypt the input before performing these operations.
-
-After the calculation is complete, the server returns the encrypted result to the client.
+The server reads the CKKS context, ciphertext, EvalSum keys, key tag and model data from the request directory.
+It uses the tag to load the EvalSum keys. For each of the two outputs it multiplies the encrypted features by plaintext
+weights, sums the products and adds the corresponding plaintext bias. It writes two encrypted logits for the client to decrypt.
 
 ## 5. Decryption and Result Comparison
 
@@ -78,7 +68,7 @@ We also measure the time taken for different stages, such as:
 
 These measurements help us study the performance cost of using encryption.
 
-## 6. Example Workflow
+## 6. Illustrative addition example
 
 For a simple example, suppose the client wants to calculate the addition of two values:
 
@@ -118,22 +108,12 @@ The server may also observe information such as ciphertext size, request timing,
 
 ## 8. Current Implementation Scope
 
-At this stage, our implementation focuses on understanding CKKS through small numerical experiments.
+The earlier CKKS experiments covered addition, multiplication, vector operations, small matrices and precision.
+The implemented classifier evaluates the final DistilBERT linear layer under encryption. The preceding layers run in plaintext.
 
-We have tested:
-
-- Encrypted addition.
-- Encrypted multiplication.
-- Vector operations.
-- Small matrix multiplication.
-- Performance measurements.
-- Numerical error with different scaling modulus sizes.
-
-These experiments are a starting point for our client-server prototype.
-
-We plan to use the results from these experiments when extending the workflow to selected Transformer-related operations.
-
-We are not claiming that a complete DistilBERT model is already running on encrypted data.
+- `client.py` processes all 872 examples by calling the server function in the same Python process.
+- `serialization_test.py` checks a one-sample round trip within one process.
+- `serialization_process_test.py` starts `serialization_server.py` in a separate process for sample 0 using a temporary directory.
 
 ## 9. Conclusion
 

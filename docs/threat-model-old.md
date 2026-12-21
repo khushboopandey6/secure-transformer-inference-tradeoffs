@@ -1,5 +1,7 @@
 # Threat Model
 
+> Historical draft. See the [current threat model](threat-model.md#6-what-the-server-sees) for the implemented request and server view.
+
 ## 1. Introduction
 
 In this project, we are looking at how Homomorphic Encryption (HE) can help protect user data during machine learning inference.
@@ -32,7 +34,7 @@ The server receives encrypted data from the client.
 
 The server is responsible for:
 
-- Receiving encrypted inputs and the required public and evaluation keys.
+- Receiving the ciphertext, CKKS context, EvalSum keys, key tag, plaintext weights and bias.
 - Performing supported computations on encrypted data.
 - Sending the encrypted result back to the client.
 
@@ -73,7 +75,7 @@ For our initial prototype, we make the following assumptions:
 
 - The client generates and safely stores its secret key.
 - The secret key is never sent to the server.
-- The server receives encrypted inputs and the keys needed for supported computations.
+- Only the EvalSum evaluation keys are included as key material in the separate-process request.
 - The server follows the protocol but may try to learn information from the data it receives.
 - The OpenFHE library correctly performs the encryption and decryption operations used in our experiments.
 

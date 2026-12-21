@@ -1,0 +1,3 @@
+# Quick checks and plots from the saved results (Python 3.12).
+numpy==2.3.5
+matplotlib==3.10.8

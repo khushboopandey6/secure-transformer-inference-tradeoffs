@@ -14,7 +14,7 @@ scope. It follows the threat model of the NEXUS paper (semi-honest, computationa
 | Party | Role |
 |---|---|
 | Client | Owns the text and its numeric features; generates keys; encrypts; decrypts the result |
-| Server | Holds the model weights `W`, `b`; receives ciphertexts and public/evaluation keys; computes on ciphertext |
+| Server | Computes two encrypted logits using the ciphertext, CKKS context, EvalSum keys, key tag, plaintext weights `W` and bias `b` |
 
 | Asset | Owner | Protected from the server? | Notes |
 |---|---|---|---|
@@ -22,8 +22,9 @@ scope. It follows the threat model of the NEXUS paper (semi-honest, computationa
 | Secret key | Client | **Yes** (goal G2) | Must never be serialised or sent |
 | Output logits `Y` | Client | **Yes** (goal G3) | Returned encrypted; only the client decrypts |
 | Predicted label | Client | Yes | Derived by the client after decryption |
-| Model weights `W`, `b` | Server | **No** (non-goal) | The server uses them in plaintext; the client may learn about them |
-| Public key and evaluation keys | Client | Not secret | Shared with the server so it can compute |
+| Model weights `W` and bias `b` | Both parties in this test | **No** (non-goal) | The client supplies both in plaintext |
+| EvalSum evaluation keys | Client | Shared | The only key material in the request |
+| Public key and EvalMult evaluation key | Client | Kept locally | Generated on the client and omitted from the request |
 
 ## 3. Adversary model
 
@@ -42,8 +43,7 @@ because model privacy is not one of our goals.
 
 - **G1: Input confidentiality.** The server cannot learn `X` from the ciphertexts. This is the IND-CPA-style
   guarantee of the encryption scheme.
-- **G2: Key secrecy.** The secret key stays on the client; only the public key and evaluation keys (multiplication, rotation)
-  are sent.
+- **G2: Key secrecy.** The secret key stays with the client. Only the EvalSum evaluation keys are transmitted as key material.
 - **G3: Output confidentiality.** The server returns an encrypted result; only the client can read it.
 - **G4: Approximate correctness.** The decrypted result is close to the plaintext `XW + b`. We measure the error. Correctness is
   not exact, because CKKS is approximate.
@@ -60,12 +60,19 @@ because model privacy is not one of our goals.
 
 ## 6. What the server sees
 
+The client generates the keys locally. In the separate-process test, it writes the encrypted input, CKKS context, EvalSum evaluation keys, key tag, plaintext classifier weights and bias to a temporary directory for the server. The public key, secret key and EvalMult evaluation key stay with the client. The server returns two encrypted logits for the client to decrypt.
+
+The table describes the request and response in that test. The 872-sample benchmark runs in a single process.
+
 | Item | Visible to server? | Comment |
 |---|---|---|
-| Plaintext input text / features | No | Encrypted by the client |
+| Plaintext input text / features | No | The text stays local and the client encrypts the feature vector |
 | Ciphertexts | Yes | Computationally hide the message |
-| Public key, evaluation keys | Yes | Needed to compute; not secret |
-| CKKS parameters (ring size, depth, scale) | Yes | Public configuration |
+| EvalSum evaluation keys | Yes | Restored from `eval_sum_keys.bin` |
+| Key tag | Yes | Identifier used to load the EvalSum keys |
+| Public key and EvalMult evaluation key | **No** | Generated locally and excluded from the request |
+| Classifier weights and bias | Yes | Read from `model_data.npz` in plaintext |
+| CKKS context (ring size, depth, scale) | Yes | Public configuration |
 | Number of ciphertexts and their sizes | Yes | Reveals the dimension of the data (for example 768 features) |
 | Which operation is requested | Yes | The server performs it |
 | Timing and number of requests | Yes | Possible activity/usage leakage |
@@ -80,8 +87,8 @@ because model privacy is not one of our goals.
 - **A3.** The OpenFHE implementation is correct and uses secure randomness.
 - **A4.** The client protects its secret key and does not send it, or any decrypted result, back to the server.
 - **A5.** The server is semi-honest.
-- **A6.** Evaluation keys (relinearisation and rotation keys) are derived from the secret key and given to the server. They are
-  treated as safe to share. For RLWE-based FHE this needs a circular-security assumption on top of plain RLWE (see
+- **A6.** The client derives EvalSum evaluation keys from the secret key. We assume that sharing these keys is safe.
+  For RLWE-based FHE this needs a circular-security assumption on top of plain RLWE (see
   Alexandru, Al Badawi, Micciancio, Polyakov, *Application-Aware Approximate Homomorphic Encryption: Configuring FHE for
   Practical Use*, ePrint 2024/203, Sec. 3). We rely on this as an assumption and do not prove it.
 
@@ -89,7 +96,7 @@ because model privacy is not one of our goals.
 
 Li and Micciancio (EUROCRYPT 2021) showed that CKKS can be IND-CPA secure and still allow key recovery when an
 attacker sees decryptions of honestly computed ciphertexts. The stronger notion is called IND-CPA-D.
-In our workflow the server only ever sees ciphertexts and never a decrypted value, so this attack does not obviously apply.
+In our workflow the server receives encrypted features and returns encrypted logits. Decrypted values stay with the client.
 It would become relevant if decrypted results were ever returned to the server (for instance to "verify accuracy"),
 which is why A4 says they stay with the client. Noise flooding (Li et al., CRYPTO 2022) is a known countermeasure if
 decrypted results must be shared. OpenFHE implements noise flooding, and ePrint 2024/203 explains that its guarantees assume the computation run later
@@ -100,7 +107,7 @@ matches the one the parameters were estimated for.
 | Scenario | What the attacker tries | Status in our prototype |
 |---|---|---|
 | Read the input from ciphertexts | Break RLWE encryption | Prevented under A1 and A2 |
-| Steal the secret key | Obtain it from messages or storage | Not sent: in the separate-process test the server receives only the context, encrypted input, evaluation keys and weights (one sample, `serialization_process_test.py`); the main run is still in one process |
+| Steal the secret key | Obtain it from messages or storage | The one-sample request contains only EvalSum keys as key material. The full run uses one process. |
 | Use evaluation keys to decrypt | Exploit key material the server holds | Believed safe under A6 |
 | Wrong result | Return a bad ciphertext | **Not prevented** (no integrity) |
 | Decryption-based key recovery | Observe decryptions of results | Avoided by keeping decryptions client-side (A4) |
@@ -130,7 +137,7 @@ matches the one the parameters were estimated for.
 
 - [x] Secret key object exists only in the client process; never written to a file or message the server can read. (Checked in the one-sample separate-process test.)
 - [x] The server module never imports or receives the secret key. `serialization_server.py` reads only the request files; `serialization_process_test.py` passes (max error 3.5e-12 in our run).
-- [x] Only ciphertext, context and evaluation keys (plus the plaintext weights and bias the server already owns) are serialised and sent; the public key is not needed by the server.
+- [x] The request files contain the ciphertext, CKKS context, EvalSum evaluation keys, key tag, plaintext weights and bias. The public key and EvalMult key remain local.
 - [x] Decrypted results stay on the client; comparison with plaintext happens client-side.
 - [ ] Record ring dimension, security level, depth and scale in every results file. (Ring dimension is recorded in the Module 5 performance summary; security level, depth and scale are documented in Section 14.)
 - [x] Log ciphertext sizes and request counts so we can describe the metadata leakage with numbers. (Input 1,049,681 bytes, output 1,575,486 bytes, 872 requests.)
@@ -141,11 +148,12 @@ matches the one the parameters were estimated for.
 This is a **sketch in the style of NEXUS Appendix D, not a proof.** It states what we claim about a semi-honest server and
 which assumptions it needs.
 
-- **Server's real view:** the public key, the evaluation keys (multiplication and rotation), the CKKS parameters, and the
-  ciphertext(s) encrypting the client's feature vector `X`. It also sees the ciphertexts it computes itself, which are a function of these.
+- **Server's real view** includes the CKKS context, EvalSum evaluation keys, key tag, plaintext weights and bias,
+  and the encryption of the client's feature vector `X`. The server also observes the two encrypted logits it computes.
 - **Allowed leakage L:** the dimensions of the data (for example 768 features), the parameters, and the number and timing of requests (Section 6).
-- **Simulator Sim_S**, given only the model and L: generates its own fresh keys, outputs the public key and evaluation keys,
-  and outputs an encryption of the zero vector of the same shape in place of `Enc(X)`.
+- **Simulator Sim_S** uses the model and L to generate a matching context and fresh keys. It constructs the same request
+  with the EvalSum keys, their tag, the model and an encryption of a zero vector shaped like `X`. It computes the two
+  encrypted logits from that request. The simulated request also omits the public, secret and EvalMult keys.
 - **Why the views are indistinguishable:** the only difference is the content of one ciphertext, so telling them apart would break
   IND-CPA security of CKKS (reducing to RLWE, assumption A1), provided the evaluation keys do not help the attacker (assumption A6).
 - **Not covered:** the output stays encrypted and is decrypted only by the client (A4), so decryption-based attacks (Section 8)

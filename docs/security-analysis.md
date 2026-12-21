@@ -14,11 +14,11 @@ Our goal is to understand how this approach affects privacy, accuracy, and perfo
 
 CKKS is a type of Homomorphic Encryption scheme. It allows a server to perform supported calculations without first decrypting the input.
 
-In our planned client-server workflow:
+The separate-process classifier test follows these steps.
 
 1. The client prepares the numerical input.
 2. The client encrypts the input using CKKS.
-3. The encrypted input is sent to the server.
+3. The client writes the encrypted features and the request files described in Section 3.
 4. The server performs supported calculations on the encrypted data.
 5. The server returns the encrypted result.
 6. The client decrypts the result using its secret key.
@@ -31,15 +31,9 @@ We study this difference in our experiments by comparing plaintext and encrypted
 
 ## 3. Secret Key Management
 
-Key management is an important part of our project.
+The client generates the keys locally. In the separate-process test, it writes the encrypted input, CKKS context, EvalSum evaluation keys, key tag, plaintext classifier weights and bias to a temporary directory for the server. The public key, secret key and EvalMult evaluation key stay with the client. The server returns two encrypted logits for the client to decrypt.
 
-The client generates the required keys and keeps the secret key private.
-
-The server receives only the encrypted input and the public and evaluation keys needed for the supported operations.
-
-The secret key is never sent to the server.
-
-This is important because the client needs the secret key to decrypt the result. If the server receives this key, the privacy goal of our design would be weakened.
+We tested this exchange on sample 0. In the 872-sample evaluation, the client calls the server function within the same process.
 
 ## 4. Connection to Provable Security
 
@@ -91,7 +85,7 @@ These experiments help us understand the accuracy and performance trade-offs. Ho
 There are some limitations in our current implementation:
 
 - We are using a small prototype rather than a complete secure Transformer system.
-- Our experiments focus on numerical and matrix operations.
+- We tested numerical and matrix operations and the final linear classifier layer.
 - We do not claim that the full DistilBERT model runs on encrypted data.
 - We do not include protection against a malicious server that intentionally changes the result.
 - We do not provide a formal proof of CKKS security.

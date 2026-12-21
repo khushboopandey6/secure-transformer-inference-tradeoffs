@@ -102,9 +102,9 @@ CKKS relies on lattice-related cryptographic constructions and RLWE-related hard
 
 Our experiments demonstrate functionality, numerical accuracy, and performance. They do not independently prove the cryptographic security of CKKS.
 
-## 6. Proposed Architecture
+## 6. Client-server architecture
 
-We implemented a local-first client-server architecture.
+The diagram shows the one-sample, separate-process test.
 
 The client encrypts the input, the server performs selected encrypted computations, and the client decrypts the returned result.
 
@@ -125,8 +125,8 @@ The client encrypts the input, the server performs selected encrypted computatio
                     SERVER
           ---------------------------
           6. Receive encrypted input
-          7. Restore required context
-             and evaluation keys
+          7. Restore CKKS context
+             and EvalSum keys
           8. Perform encrypted
              computation
           9. Return encrypted output
@@ -144,13 +144,9 @@ The client encrypts the input, the server performs selected encrypted computatio
           ---------------------------
 ```
 
-### Important Security Point
+### What the server receives
 
-The secret key stays with the client.
-
-The server receives ciphertext and the public/evaluation material required for computation. It should never receive the client's secret key.
-
-The server returns encrypted output, and only the client decrypts that output.
+The client generates the keys locally. In the separate-process test, it writes the encrypted input, CKKS context, EvalSum evaluation keys, key tag, plaintext classifier weights and bias to a temporary directory for the server. The public key, secret key and EvalMult evaluation key stay with the client. The server returns two encrypted logits for the client to decrypt.
 
 ## 7. AI/ML Component
 
@@ -223,13 +219,15 @@ We follow a local-first approach and do not use AWS EC2 for this prototype.
 
 ## 9. Project Structure
 
-All team code and experiment files are organized into shared project directories. We moved the previous `dhruv-modules/` contents into the common project structure.
+The main scripts, environment files and results are organized as follows.
 
 ```text
 secure-transformer-inference-tradeoffs/
 │
 ├── README.md
+├── requirements.txt
 ├── requirements-plaintext.txt
+├── requirements-openfhe.txt
 │
 ├── docs/
 │   ├── module-4-results.md
@@ -252,6 +250,7 @@ secure-transformer-inference-tradeoffs/
 │       ├── memory_usage.py
 │       ├── plaintext_performance.py
 │       ├── parameter_comparison.py
+│       ├── serialization_server.py
 │       ├── serialization_test.py
 │       └── serialization_process_test.py
 │
@@ -280,78 +279,93 @@ secure-transformer-inference-tradeoffs/
 
 The experiment directories also contain additional result files and figures generated during the project.
 
-## 10. Environment Setup
+## 10. Quick check with saved results
 
-Clone the repository:
+Use a fresh checkout for each workflow. The scripts write CSVs and plots under `experiments/`. Run commands from the repository root.
 
 ```bash
 git clone https://github.com/khushboopandey6/secure-transformer-inference-tradeoffs.git
-
 cd secure-transformer-inference-tradeoffs
 ```
 
-Create and activate a virtual environment:
+To check the saved logits and regenerate the comparison tables and nine plots, use Python 3.12 with NumPy and Matplotlib. This path works without downloading a model or installing Docker or OpenFHE.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
+python3.12 -m venv .venv-compare
+source .venv-compare/bin/activate
+python -m pip install -r requirements.txt
+python src/plaintext/compare_secure_results.py --require-all --plots
+python src/secure_inference/parameter_comparison.py
+python src/plaintext/make_module6_figures.py
+deactivate
 ```
 
-Install the main project dependencies:
+For the committed data, expect 872 matching predictions and 794 correct labels (91.06% accuracy) for both paths. The Module 6 figures use the saved timing, precision and memory summaries.
+
+## 11. Fresh classifier run
+
+### A. Prepare the plaintext data on the host
+
+Use a separate environment for the full DistilBERT baseline. The first run downloads the model and SST-2 validation data. The second script writes `experiments/ai_results/classifier_head_data.npz`, which the encrypted client reads. To use the committed classifier inputs, skip to step B.
 
 ```bash
-pip install -r requirements.txt
-```
-
-Install plaintext experiment dependencies:
-
-```bash
-pip install -r requirements-plaintext.txt
-```
-
-**Note:** OpenFHE installation may require the Docker environment described above.
-
-## 11. Running the Project
-
-Run commands from the repository root.
-
-### Plaintext baseline
-
-```bash
+python3.12 -m venv .venv-plaintext
+source .venv-plaintext/bin/activate
+python -m pip install -r requirements-plaintext.txt
 python src/plaintext/distilbert_baseline.py
+python src/plaintext/linear_layer.py
+deactivate
 ```
 
-### Encrypted inference
+### B. Set up OpenFHE
+
+The pinned OpenFHE wheel targets CPython 3.12 on x86-64 Linux. On Apple Silicon, start Docker Desktop and run this command in the host terminal. The mounted directory shares the inputs and results with the host.
+
+```bash
+docker run --rm -it --platform linux/amd64 -v "$PWD:/workspace" -w /workspace ubuntu:24.04 bash
+```
+
+In the Ubuntu container, install the dependencies. Keep this shell open for step C.
+
+```bash
+apt-get update
+apt-get install -y --no-install-recommends python3 python3-venv ca-certificates libgomp1 libstdc++6
+python3 -m venv /tmp/openfhe-env
+source /tmp/openfhe-env/bin/activate
+python -m pip install -r requirements-openfhe.txt
+python -m pip check
+python -c "import numpy, openfhe, psutil"
+```
+
+### C. Test one example and run the encrypted classifier
+
+Run these modules from `/workspace` in the container. Both serialization tests use sample 0. The first runs in one process and the second starts a separate server process. Check for `PASSED` in both outputs before running the full client.
+
+```bash
+python -m src.secure_inference.serialization_test
+python -m src.secure_inference.serialization_process_test
+```
+
+The client evaluates the entire input file in one process. The memory benchmark repeats the computation and writes raw readings to `memory_usage.csv`. It leaves the saved `memory_usage_summary.csv` unchanged. For new memory plots, first refresh the summary with each stage's count, mean, minimum and maximum from the new readings.
 
 ```bash
 python -m src.secure_inference.client
+python -m src.secure_inference.memory_usage
+python -m src.secure_inference.plaintext_performance
+exit
 ```
 
-### Compare plaintext and encrypted results
+### D. Compare the new logits on the host
+
+Use the lightweight comparison environment. If you already set it up in Section 10, start with the `source` command and skip the install.
 
 ```bash
-python src/plaintext/compare_secure_results.py --require-all
+python3.12 -m venv .venv-compare
+source .venv-compare/bin/activate
+python -m pip install -r requirements.txt
+python src/plaintext/compare_secure_results.py --require-all --plots
+deactivate
 ```
-
-### Memory usage evaluation
-
-```bash
-python src/secure_inference/memory_usage.py
-```
-
-### Plaintext performance evaluation
-
-```bash
-python src/secure_inference/plaintext_performance.py
-```
-
-### Generate Module 6 figures
-
-```bash
-python src/plaintext/make_module6_figures.py
-```
-
-Some scripts depend on previously generated experiment files.
 
 ## 12. Work Completed So Far
 
@@ -449,7 +463,7 @@ Completed:
 
 The implementation uses CKKS with a ring dimension of 16,384 and 1,024 slots.
 
-The classifier dataset contains 872 samples.
+The 872-sample evaluation in `client.py` calls the server function inside the client process. We tested a separate server process on sample 0 only.
 
 #### Module 5 Results
 

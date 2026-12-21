@@ -96,7 +96,7 @@ Graph: `figures/overhead_comparison.png`.
 | Per request, both directions | about 2.63 MB |
 | Plaintext input for comparison | 768 values (a few kilobytes) |
 
-The evaluation keys the server needs are sent once and are not included in these per-request numbers.
+These sizes cover the ciphertexts only. The separate-process test also writes the CKKS context, EvalSum keys, key tag, plaintext weights and bias to the request directory.
 
 ### Memory
 
@@ -114,9 +114,9 @@ Graph: `figures/memory_by_stage.png`.
 ## 5. Security and privacy (RQ3)
 
 ### What is protected
-- **Input confidentiality.** The server only receives ciphertext. Under the semi-honest model and the RLWE assumption (see `threat-model.md`), it cannot recover the input.
-- **Key secrecy.** In the separate-process test (`serialization_process_test.py`, one sample), the server process receives only the serialized context, the encrypted input,
-  the evaluation keys and the model weights. It never receives the secret key.
+- **Input confidentiality.** The client encrypts the feature vector before passing it to the server. We rely on the semi-honest model and the assumptions in [the threat model](threat-model.md).
+- **Key secrecy.** In `serialization_process_test.py`, the server receives the ciphertext, CKKS context, EvalSum evaluation keys,
+  key tag, plaintext weights and bias for sample 0. The public key, secret key and EvalMult evaluation key stay with the client.
 - **Output confidentiality.** The result returns encrypted and is decrypted only on the client. This also avoids the situation studied by Li and Micciancio,
   where an attacker who sees decrypted CKKS results can recover the key, because the server never sees a decrypted value.
 
@@ -155,12 +155,12 @@ the number of requests and when they arrive. It also knows the weights, because 
 
 ## 7. Reproducing the numbers
 
-From the repository root, after pulling the Module 5 and Module 6 work:
+For the committed outputs, use the comparison environment in [README Section 10](../README.md#10-quick-check-with-saved-results) and run these commands from the repository root.
 
 ```bash
 python src/plaintext/compare_secure_results.py --require-all --plots   # accuracy
+python src/secure_inference/parameter_comparison.py                    # saved parameter results
 python src/plaintext/make_module6_figures.py                           # graphs and summary table
 ```
 
-The encrypted timing, memory and plaintext-layer measurements come from `src/secure_inference/client.py`, `memory_usage.py`,
-`plaintext_performance.py` and `parameter_comparison.py`.
+For new classifier measurements and the separate-process test, follow [README Section 11](../README.md#11-fresh-classifier-run).

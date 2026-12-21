@@ -1,0 +1,4 @@
+# Encrypted classifier and memory tests, CPython 3.12 on x86-64 Linux.
+openfhe==1.5.1.0.24.4
+numpy==2.3.5
+psutil==7.2.2

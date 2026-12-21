@@ -52,7 +52,7 @@ def fail(message):
 def read_rows(key):
     path = FILES[key]
     if not os.path.exists(path):
-        fail(f"Missing file: {path}\nRun this script from the repository root, after merging Khushboo's Module 6 branch.")
+        fail(f"Missing file: {path}\nRun from the repository root and check the input paths listed at the top of this script.")
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -152,7 +152,7 @@ def main():
     add("spearman_server_time_vs_word_count", spearman(srv, words), "computed")
     add("spearman_server_time_vs_label", spearman(srv, labels), "computed")
     add("spearman_server_time_vs_sample_index", spearman(srv, sample_idx), "computed")
-    add("spearman_5pct_threshold_abs", 1.96 / np.sqrt(n - 1), "computed (approximate)")
+    add("spearman_5pct_threshold_abs", float(1.96 / np.sqrt(n - 1)), "computed (approximate)")
 
     with open(os.path.join(out_dir, "module6_summary_table.csv"), "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
