@@ -872,7 +872,7 @@ These files describe the experiments and their results.
 
 ## 11. Current Project Status
 
-The project is currently in the prototype and experimental implementation stage.
+We completed the encrypted classifier prototype, evaluation, security analysis, final report and recorded presentation.
 
 | Component | Status | Responsible |
 |---|---|---|
@@ -894,16 +894,16 @@ The project is currently in the prototype and experimental implementation stage.
 | Server-side encrypted computation | Completed | Both |
 | Encrypted output return | Completed | Both |
 | Client-side decryption workflow | Completed | Both |
-| Security analysis | In Progress | Both |
+| Security analysis | Completed | Both |
 | Accuracy and performance comparison | Completed | Both |
-| Final report | Pending | Both |
-| Final recorded presentation | Pending | Both |
+| Final report | Completed | Both |
+| Final recorded presentation | Completed | Both |
 
 ---
 
-## 12. Next Implementation Steps
+## 12. Original Implementation Plan
 
-The next steps will move the project from basic CKKS experiments toward the secure inference prototype.
+The steps below preserve our original plan. Section 11 records the final status, and Section 17 summarizes the results.
 
 ### Step 1: Complete Plaintext AI Baseline
 
@@ -1244,24 +1244,16 @@ The presentation should cover the following:
 | Conclusion | 0.5 minute |
 | **Total** | **10 minutes** |
 
-The recorded video link should be added near the top of the GitHub repository README.
+The [recorded presentation](README.md#2-final-project-presentation) is linked near the top of the README.
 
 ---
 
 ## 17. Conclusion
 
-This project investigates the use of CKKS Homomorphic Encryption for privacy-preserving Transformer-related computation.
+Inspired by NEXUS, we used OpenFHE and CKKS to evaluate the final linear layer of DistilBERT on encrypted features. The earlier layers ran in plaintext. The client packed 768 features into one ciphertext and decrypted the two logits returned by the server.
 
-We have completed the initial environment setup and several CKKS experiments using OpenFHE, including scalar operations, vector operations, matrix multiplication, and preliminary performance measurements.
+Across 872 SST-2 validation examples, all predictions agreed with the plaintext baseline. Both paths classified 794 examples correctly (91.06%). Encryption, server computation and decryption together took an average of 1.022 seconds per example in our setup.
 
-Our next focus is to build the plaintext AI baseline, select a suitable Transformer-related operation, and develop the client-server encrypted computation workflow.
-
-We will evaluate the project across three main dimensions:
-
-- Accuracy.
-- Security and Privacy.
-- Performance.
-
-The goal is not to reproduce the entire NEXUS system, but to build a manageable experimental prototype and understand the practical trade-offs of secure Transformer inference.
+The full evaluation ran in one process. We also tested a separate server process on one example, keeping the secret key and decrypted results on the client. Our security analysis covers an honest-but-curious server. Verifying that a malicious server returned the correct result remains open.
 
 ---

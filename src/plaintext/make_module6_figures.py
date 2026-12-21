@@ -3,7 +3,7 @@
 Reads (all already in the repository):
   experiments/secure_inference/secure_inference_performance.csv          (per-sample timing and sizes)
   experiments/secure_inference/secure_inference_performance_summary.csv  (one-time timings, configuration)
-  experiments/module_6_evaluation/memory_usage_summary.csv
+  experiments/module_6_evaluation/memory_usage.csv                      (raw process readings)
   experiments/module_6_evaluation/parameter_comparison.csv
   experiments/module_6_evaluation/plaintext_performance.csv
   experiments/ai_results/plaintext_baseline_summary.csv
@@ -13,6 +13,7 @@ Reads (all already in the repository):
 
 Writes to experiments/module_6_evaluation/:
   figures/*.png
+  memory_usage_summary.csv       (count, mean, minimum and maximum per stage)
   module6_summary_table.csv      (metric, value, source file)
 
 Usage (from the repository root):
@@ -22,7 +23,9 @@ Needs NumPy and matplotlib only.
 """
 
 import csv
+import math
 import os
+import statistics
 import sys
 
 import numpy as np
@@ -31,9 +34,15 @@ SECURE = "experiments/secure_inference"
 MODULE6 = "experiments/module_6_evaluation"
 AI = "experiments/ai_results"
 
+MEMORY_STAGES = (
+    "initial_memory", "after_context_creation", "after_key_generation",
+    "after_encryption", "after_server_computation", "after_decryption",
+)
+
 FILES = {
     "per_sample": f"{SECURE}/secure_inference_performance.csv",
     "perf_summary": f"{SECURE}/secure_inference_performance_summary.csv",
+    "memory_raw": f"{MODULE6}/memory_usage.csv",
     "memory": f"{MODULE6}/memory_usage_summary.csv",
     "parameters": f"{MODULE6}/parameter_comparison.csv",
     "plain_layer_khushboo": f"{MODULE6}/plaintext_performance.csv",
@@ -55,6 +64,41 @@ def read_rows(key):
         fail(f"Missing file: {path}\nRun from the repository root and check the input paths listed at the top of this script.")
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
+
+
+def rebuild_memory_summary():
+    """Use one set of fresh stage statistics for the CSV, table and plot."""
+    readings = {stage: [] for stage in MEMORY_STAGES}
+    for line, row in enumerate(read_rows("memory_raw"), start=2):
+        stage = row.get("stage")
+        if stage not in readings:
+            fail(f"Unknown stage {stage!r} in memory_usage.csv on line {line}.")
+        try:
+            value = float(row["memory_usage_mb"])
+        except (KeyError, TypeError, ValueError):
+            fail(f"Invalid memory_usage_mb in memory_usage.csv on line {line}.")
+        if not math.isfinite(value) or value < 0:
+            fail(f"Invalid memory reading in memory_usage.csv on line {line}: {value}")
+        readings[stage].append(value)
+
+    # Validate every stage before replacing an existing summary.
+    summary = {}
+    for stage, values in readings.items():
+        if not values:
+            fail(f"No readings for {stage} in memory_usage.csv.")
+        summary[stage] = {
+            "stage": stage,
+            "measurement_count": len(values),
+            "average_memory_mb": round(statistics.fmean(values), 2),
+            "minimum_memory_mb": round(min(values), 2),
+            "maximum_memory_mb": round(max(values), 2),
+        }
+
+    with open(FILES["memory"], "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=list(summary[MEMORY_STAGES[0]]))
+        writer.writeheader()
+        writer.writerows(summary.values())
+    return summary
 
 
 def average_ranks(values):
@@ -93,7 +137,7 @@ def main():
     sample_idx = np.array([int(r["sample_index"]) for r in per_sample])
 
     summary = {r["metric"]: float(r["value"]) for r in read_rows("perf_summary")}
-    memory = {r["stage"]: r for r in read_rows("memory")}
+    memory = rebuild_memory_summary()
     params = read_rows("parameters")
     plain_layer_k = float(read_rows("plain_layer_khushboo")[0]["average_time_per_sample_seconds"])
     plain_model = read_rows("plain_model")[0]
@@ -139,12 +183,11 @@ def main():
     add("overhead_vs_plaintext_layer_loop", float(tot.mean() / plain_layer_k), "computed")
     add("overhead_vs_plaintext_layer_single_call", float(tot.mean() * 1000 / plain_layer_d_ms), "computed")
 
-    for stage in ("initial_memory", "after_context_creation", "after_key_generation",
-                  "after_encryption", "after_server_computation", "after_decryption"):
-        add(f"memory_{stage}_avg_mb", float(memory[stage]["average_memory_mb"]), FILES["memory"])
-    peak_memory = max(float(m["maximum_memory_mb"]) for m in memory.values())
+    for stage in MEMORY_STAGES:
+        add(f"memory_{stage}_avg_mb", memory[stage]["average_memory_mb"], FILES["memory"])
+    peak_memory = max(m["maximum_memory_mb"] for m in memory.values())
     add("memory_peak_mb", peak_memory, FILES["memory"])
-    add("memory_increase_over_start_mb", peak_memory - float(memory["initial_memory"]["average_memory_mb"]), FILES["memory"])
+    add("memory_increase_over_start_mb", peak_memory - memory["initial_memory"]["average_memory_mb"], FILES["memory"])
 
     add("distinct_input_ciphertext_sizes", len(in_sizes), FILES["per_sample"])
     add("distinct_output_ciphertext_sizes", len(out_sizes), FILES["per_sample"])
@@ -207,10 +250,8 @@ def main():
     saved.append(path)
 
     # 3. memory by stage
-    stage_names = ["initial_memory", "after_context_creation", "after_key_generation",
-                   "after_encryption", "after_server_computation", "after_decryption"]
     pretty = ["Start", "After\ncontext", "After key\ngeneration", "After\nencryption", "After server\ncomputation", "After\ndecryption"]
-    mem_values = [float(memory[s]["average_memory_mb"]) for s in stage_names]
+    mem_values = [memory[s]["average_memory_mb"] for s in MEMORY_STAGES]
     fig, ax = plt.subplots(figsize=(8, 4))
     bars = ax.bar(pretty, mem_values, color="tab:purple")
     for bar, value in zip(bars, mem_values):
@@ -227,10 +268,10 @@ def main():
     prec = [r for r in params if r["experiment"] == "CKKS Precision"]
     sizes = [int(r["parameter_value"]) for r in prec]
     avg_err = [float(r["average_numerical_error"]) for r in prec]
-    max_err = [float(r["maximum_numerical_error"]) for r in prec]
+    mean_max_err = [float(r["mean_of_per_run_maxima"]) for r in prec]
     fig, ax = plt.subplots(figsize=(6, 4))
     ax.plot(sizes, avg_err, "o-", label="Average error")
-    ax.plot(sizes, max_err, "s--", label="Maximum error")
+    ax.plot(sizes, mean_max_err, "s--", label="Mean of per-run maxima")
     ax.set_yscale("log")
     ax.set_xticks(sizes)
     ax.set_xlabel("Scaling modulus size (bits)")
@@ -257,6 +298,7 @@ def main():
     plt.close(fig)
     saved.append(path)
 
+    print("Saved:", FILES["memory"])
     print("Saved:", os.path.join(out_dir, "module6_summary_table.csv"))
     for path in saved:
         print("Saved:", path)

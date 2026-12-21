@@ -38,23 +38,33 @@ Details and graphs: `docs/module-5-evaluation.md`.
 
 ### Effect of the CKKS configuration (Module 4 experiments, collected in `parameter_comparison.csv`)
 
-| Experiment | Setting | Computation time | Average error | Maximum error |
-|---|---|---:|---:|---:|
-| Precision | Scaling size 40 | 2.67 s | 3.10e-08 | 7.23e-08 |
-| Precision | Scaling size 50 | 2.77 s | 2.37e-11 | 5.25e-11 |
-| Precision | Scaling size 55 | 2.64 s | 9.61e-13 | 2.14e-12 |
-| Matrix scaling | 4 x 4 | 2.62 s | 3.43e-11 | 1.08e-10 |
-| Matrix scaling | 8 x 8 | 29.05 s | 8.03e-11 | 2.53e-10 |
+#### Precision experiments
 
-- Raising the scaling size from 40 to 55 bits cut the average error by a factor of about 32,000, and the computation time did not change
-  in any measurable way (2.64 to 2.77 s).
-- Quadrupling the number of matrix elements (4 x 4 to 8 x 8) made the computation about 11 times slower, while the error stayed in the same range.
-- The precision rows come from a 4 x 4 matrix multiplication on small fixed values, repeated five times per setting with fresh keys.
-- All configurations used ring dimension 16384 and `HEStd_128_classic`. Only the scaling size and the matrix size were varied, so we cannot say
-  how other settings (ring dimension, depth) behave.
-- The Module 5 run used scaling size 50. Even the least precise tested setting (size 40, maximum error 7.2e-8) would leave the error roughly 890,000 times smaller than the smallest logit gap, but only size 50 was run on the real classifier.
+We repeated a fixed 4 x 4 matrix multiplication five times per scaling size, with fresh keys for each run.
+The last column averages the largest absolute error from each of those five runs.
+
+| Scaling size | Mean computation time | Average error | Mean of per-run maxima |
+|---|---:|---:|---:|
+| 40 bits | 2.67 s | 3.10e-08 | 7.23e-08 |
+| 50 bits | 2.77 s | 2.37e-11 | 5.25e-11 |
+| 55 bits | 2.64 s | 9.61e-13 | 2.14e-12 |
+
+Raising the scaling size from 40 to 55 bits reduced average matrix error by a factor of about 32,000.
+Mean computation time ranged from 2.64 to 2.77 seconds. We evaluated the actual classifier only at 50 bits.
 
 Graph: `figures/error_vs_scaling_size.png`.
+
+#### Matrix scaling experiments
+
+Each row describes one run. The last column gives the largest absolute error in that run.
+
+| Matrix size | Computation time | Average error | Maximum error |
+|---|---:|---:|---:|
+| 4 x 4 | 2.62 s | 3.43e-11 | 1.08e-10 |
+| 8 x 8 | 29.05 s | 8.03e-11 | 2.53e-10 |
+
+Quadrupling the number of matrix elements increased computation time about elevenfold.
+Both experiments used ring dimension 16384 and `HEStd_128_classic`. We did not vary the ring dimension or depth.
 
 ## 4. Performance (RQ2)
 
@@ -109,7 +119,9 @@ These sizes cover the ciphertexts only. The separate-process test also writes th
 
 Key generation adds about 78 MB, and the whole run peaks about 92 MB above the starting point. Memory stayed flat over the 872 samples, so there is no sign of a leak.
 
-Graph: `figures/memory_by_stage.png`.
+On each run, `make_module6_figures.py` groups the raw readings in `memory_usage.csv` by stage and writes
+the count, mean, minimum and maximum to `memory_usage_summary.csv`. The table and `figures/memory_by_stage.png`
+use the newly computed values.
 
 ## 5. Security and privacy (RQ3)
 
