@@ -158,8 +158,8 @@ the number of requests and when they arrive. It also knows the weights, because 
 From the repository root, after pulling the Module 5 and Module 6 work:
 
 ```bash
-python dhruv-modules/src/plaintext/compare_secure_results.py --require-all --plots   # accuracy
-python dhruv-modules/src/plaintext/make_module6_figures.py                           # graphs and summary table
+python src/plaintext/compare_secure_results.py --require-all --plots   # accuracy
+python src/plaintext/make_module6_figures.py                           # graphs and summary table
 ```
 
 The encrypted timing, memory and plaintext-layer measurements come from `src/secure_inference/client.py`, `memory_usage.py`,
