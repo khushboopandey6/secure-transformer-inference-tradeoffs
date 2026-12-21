@@ -19,6 +19,7 @@ with open(output_file, "w", newline="") as file:
         "computation_time_seconds",
         "average_numerical_error",
         "maximum_numerical_error",
+        "mean_of_per_run_maxima",
         "ring_dimension",
         "security_level"
     ])
@@ -34,6 +35,7 @@ with open(output_file, "w", newline="") as file:
                 row["Scaling_Modulus_Size"],
                 row["Encrypted_Computation_s_Average"],
                 row["Average_Numerical_Error_Average"],
+                "",  # The precision summary averages five per-run maxima.
                 row["Maximum_Numerical_Error_Average"],
                 row["Ring_Dimension"],
                 row["Security_Level"]
@@ -51,6 +53,7 @@ with open(output_file, "w", newline="") as file:
                 row["Encrypted_Computation_s"],
                 row["Average_Numerical_Error"],
                 row["Maximum_Numerical_Error"],
+                "",  # One matrix scaling run per size.
                 row["Ring_Dimension"],
                 row["Security_Level"]
             ])

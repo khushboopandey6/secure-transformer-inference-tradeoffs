@@ -80,11 +80,9 @@ agree with the model's on all 872 sentences. For the encrypted comparison, the r
 ## 5. What this means for the encrypted experiments
 
 - **Accuracy target:** the encrypted pipeline should reproduce 0.91055 on the same 872 sentences.
-- **Prediction safety margin:** the closest pair of logits differs by 0.064. In Khushboo's precision experiment the
-  largest measured numerical errors were about 7e-8 (scale 40) and 5e-11 (scale 50). Those errors are roughly
-  a million times smaller than the closest gap, so CKKS noise is not expected to change any prediction. This is a rough comparison:
-  those errors were measured on other small computations, not on this layer, so it must be confirmed with the real
-  encrypted run in Modules 5 and 6.
+- **Prediction safety margin.** The closest pair of plaintext logits differed by 0.064. The 4 x 4 matrix tests
+  gave a mean of per-run maxima of 7.23e-08 at 40 bits and 5.25e-11 at 50 bits. We measured the classifier
+  separately at 50 bits. Its largest absolute logit error was 8.27e-12, and all 872 predictions matched.
 - **Timing comparison:** compare the encrypted linear layer against 0.0013 ms, and report the 14 ms whole-model figure
   separately for context.
 

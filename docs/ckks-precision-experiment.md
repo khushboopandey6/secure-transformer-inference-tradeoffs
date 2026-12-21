@@ -32,7 +32,9 @@ The following table shows the average results from five runs.
 | Encrypted computation (seconds) | 2.6703 | 2.7699 | 2.6380 |
 | Decryption (seconds) | 0.8390 | 0.8427 | 0.8470 |
 | Average numerical error | 3.10e-08 | 2.37e-11 | 9.61e-13 |
-| Maximum numerical error | 7.23e-08 | 5.25e-11 | 2.14e-12 |
+| Mean of per-run maxima | 7.23e-08 | 5.25e-11 | 2.14e-12 |
+
+For each scaling size, I took the largest absolute error in each run and averaged those five maxima.
 
 ## Standard Deviation
 

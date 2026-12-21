@@ -300,7 +300,7 @@ python src/plaintext/make_module6_figures.py
 deactivate
 ```
 
-For the committed data, expect 872 matching predictions and 794 correct labels (91.06% accuracy) for both paths. The Module 6 figures use the saved timing, precision and memory summaries.
+For the committed data, expect 872 matching predictions and 794 correct labels (91.06% accuracy) for both paths. The Module 6 script rebuilds the memory summary from the raw readings before generating the table and figures.
 
 ## 11. Fresh classifier run
 
@@ -346,7 +346,7 @@ python -m src.secure_inference.serialization_test
 python -m src.secure_inference.serialization_process_test
 ```
 
-The client evaluates the entire input file in one process. The memory benchmark repeats the computation and writes raw readings to `memory_usage.csv`. It leaves the saved `memory_usage_summary.csv` unchanged. For new memory plots, first refresh the summary with each stage's count, mean, minimum and maximum from the new readings.
+The client evaluates the entire input file in one process. The memory benchmark repeats the computation and writes raw readings to `memory_usage.csv`. Step D automatically updates `memory_usage_summary.csv` with the count, mean, minimum and maximum for each stage.
 
 ```bash
 python -m src.secure_inference.client
@@ -355,7 +355,7 @@ python -m src.secure_inference.plaintext_performance
 exit
 ```
 
-### D. Compare the new logits on the host
+### D. Compare the new logits and refresh the figures on the host
 
 Use the lightweight comparison environment. If you already set it up in Section 10, start with the `source` command and skip the install.
 
@@ -364,6 +364,7 @@ python3.12 -m venv .venv-compare
 source .venv-compare/bin/activate
 python -m pip install -r requirements.txt
 python src/plaintext/compare_secure_results.py --require-all --plots
+python src/plaintext/make_module6_figures.py
 deactivate
 ```
 
@@ -618,7 +619,7 @@ Detailed results are available in:
 | Memory usage evaluation | Completed |
 | Parameter comparison | Completed |
 | Module 6 documentation and figures | Completed |
-| Final presentation recording | Add presentation link above |
+| Final presentation recording | Completed |
 
 ## 14. Security Scope and Limitations
 

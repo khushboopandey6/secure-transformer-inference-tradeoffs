@@ -272,7 +272,7 @@ My observations (flag as our analysis, not claims from the paper):
 | FHE parameters | N' = 2^16, 1763-bit modulus, depth 35 | OpenFHE ring dimension 16384 (2^14, up to 8,192 slots), `HEStd_128_classic`, depth 2, scale 40/50/55 |
 | Bootstrapping | Yes, over 60% of time | None |
 | Model privacy | Yes: the client learns only the label | No: the server may use plaintext weights; protecting the model is out of scope |
-| Matrix multiplication | Packed, compressed, offline-online | Per-element ciphertexts so far; packed dot product planned |
+| Matrix multiplication | Packed, compressed, offline-online | The matrix experiments encrypted each element separately. The classifier implemented two packed dot products using one encrypted feature vector and plaintext weights. |
 | Non-linear functions | GELU, Softmax, LayerNorm, Argmax | None (stated limitation); Argmax done by the client after decryption |
 | Output | Encrypted one-hot selection vector | Encrypted logits; client decrypts and takes Argmax |
 | Threat model | Semi-honest client or server | Honest-but-curious server only |
@@ -281,8 +281,8 @@ My observations (flag as our analysis, not claims from the paper):
 
 ## 12. What we can reuse or learn from NEXUS
 
-- **Packing idea:** put all 768 features in one ciphertext, multiply by plaintext weights, and sum the slots with
-  rotations (the QuickSum pattern). This is much cheaper than one ciphertext per element.
+- **Packing.** We padded 768 features to 1,024 entries and encrypted the vector once. For each output, the server
+  multiplied the packed features by the plaintext weights, summed the products with `EvalSum` and added the bias.
 - **Accuracy-vs-parameters story:** it supports our RQ1/RQ2 framing and our scale-size experiment.
 - **Evaluation style:** report accuracy on SST-2 for plaintext vs encrypted, as in Table V.
 - **Honest scoping:** NEXUS names its adversary model precisely; we should do the same.
