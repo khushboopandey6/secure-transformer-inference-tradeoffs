@@ -176,6 +176,5 @@ proof, and this project does not independently prove the security of CKKS or of 
 
 ## 15. Limitations
 
-The threat model is deliberately small. It does not cover a malicious server, model privacy, metadata hiding, side
-channels, or the full DistilBERT pipeline. It says what a *semi-honest server cannot learn about the input*, and nothing
-beyond that.
+The threat model is deliberately small. It does not cover a malicious server, model privacy, metadata hiding or side
+channels.
