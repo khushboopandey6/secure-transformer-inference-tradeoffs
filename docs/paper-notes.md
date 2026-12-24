@@ -3,7 +3,7 @@
 **Paper:** *Secure Transformer Inference Made Non-interactive* (NEXUS)
 **Authors:** Jiawen Zhang, Xinpeng Yang, Lipeng He, Kejia Chen, Wen-jie Lu, Yinghao Wang, Xiaoyang Hou, Jian Liu, Kui Ren, Xiaohu Yang (Zhejiang University; University of Waterloo)
 **Venue:** NDSS 2025 (DOI 10.14722/ndss.2025.230868). Earlier version: ePrint 2024/136. Code: github.com/zju-abclab/NEXUS
-**Version used for these notes:** the NDSS 2025 camera-ready PDF. Numbers differ from the ePrint version, so always quote this one.
+**Version used for these notes:** the NDSS 2025 camera-ready PDF.
 
 ## 1. Summary
 
