@@ -223,9 +223,8 @@ which is why no further messages need simulating. This is a sketch rather than a
 - **Keys:** CKKS supports public, secret and evaluation keys, including relinearisation and rotation keys. In our separate-process classifier test, only the EvalSum evaluation keys go to the server.
 - **Semantic security / IND-CPA:** an attacker cannot tell which of two chosen messages was encrypted.
 
-## 9. CKKS security literature (to read and cite)
+## 9. CKKS security literature
 
-Starting points, in suggested reading order:
 1. Cheon, Kim, Kim, Song. *Homomorphic encryption for arithmetic of approximate numbers.* ASIACRYPT 2017 (the CKKS paper; NEXUS ref. [13]).
 2. Cheon, Han, Kim, Kim, Song. *A full RNS variant of approximate homomorphic encryption.* SAC 2018 (NEXUS ref. [12]).
 3. Albrecht et al. *Homomorphic Encryption Security Standard* (NEXUS ref. [6]; where the 128-bit parameter choices come from).
@@ -283,4 +282,4 @@ My observations (flag as our analysis, not claims from the paper):
 
 ## References
 
-All references are from the NEXUS paper's own list unless marked in Section 9. Cite the NDSS 2025 version in the report.
+All references are from the NEXUS paper's own list.
