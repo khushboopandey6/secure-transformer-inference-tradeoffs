@@ -5,12 +5,6 @@
 **Venue:** NDSS 2025 (DOI 10.14722/ndss.2025.230868). Earlier version: ePrint 2024/136. Code: github.com/zju-abclab/NEXUS
 **Version used for these notes:** the NDSS 2025 camera-ready PDF. Numbers differ from the ePrint version, so always quote this one.
 
-> Draft status: this was prepared from the paper text with AI assistance. Page and section numbers
-> point to where each claim comes from. Appendix D (Section 7.1) was checked against the paper by Dhruv, and
-> all figures are from the NDSS 2025 version. Rewrite anything you cannot explain in your own words before submitting.
-
----
-
 ## 1. Summary
 
 NEXUS is presented as the first **non-interactive** protocol for secure Transformer inference. The client
