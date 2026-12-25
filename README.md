@@ -651,8 +651,33 @@ There are also limitations:
 These limitations are important when interpreting our experimental results.
 
 ## 15. Team Contributions
+The project was completed by Dhruv kalra and Khushboo Pandey, with both of us contributing to different parts of the work.
 
-The project was developed collaboratively.
+### Khushboo Pandey
+
+- Set up Docker and the OpenFHE environment.
+- Worked on CKKS encryption and encrypted inference.
+- Ran experiments with different CKKS parameters and matrix sizes.
+- Built the client-server workflow and worked on ciphertext serialization.
+- Tested communication between separate client and server processes.
+- Worked on Module 6 experiments for memory usage, plaintext performance, and parameter comparison.
+- Helped organize the results and prepare the presentation.
+
+### Dhruv
+
+- Reviewed the NEXUS paper and worked on the project scope and threat model.
+- Built the plaintext DistilBERT baseline using the SST-2 dataset.
+- Prepared the classifier features, weights, bias, and plaintext results.
+- Compared the plaintext results with the decrypted encrypted results.
+- Worked on the Module 5 and Module 6 evaluation.
+- Prepared figures, summary tables, and project documentation.
+
+### Shared Work
+
+- Planned the project and discussed the research approach.
+- Worked together on integration and testing.
+- Reviewed the accuracy, security, and performance results.
+- Contributed to the final report and presentation.
 
 | Module | Work |
 |---|---|
