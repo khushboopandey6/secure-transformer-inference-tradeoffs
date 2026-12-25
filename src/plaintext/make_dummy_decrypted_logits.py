@@ -22,7 +22,6 @@ import numpy as np
 
 DEFAULT_NPZ = [
     "experiments/ai_results/classifier_head_data.npz",
-    "experiments/ai_results/classifier_head_data.npz",
 ]
 
 
