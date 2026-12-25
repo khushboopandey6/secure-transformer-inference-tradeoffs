@@ -30,7 +30,6 @@ import numpy as np
 
 NPZ_CANDIDATES = [
     "experiments/ai_results/classifier_head_data.npz",
-    "experiments/ai_results/classifier_head_data.npz",
 ]
 DECRYPTED_CANDIDATES = [
     "experiments/secure_inference/decrypted_logits.csv",
